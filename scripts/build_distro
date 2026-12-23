@@ -15,6 +15,29 @@ if [ -z "${ARCH}" ]; then
   exit 1
 fi
 
+BUILD="$(bash -c '. config/options ""; echo "${BUILD}"')"
+OWN_BUILD="$(dirname "${BUILD}")/build.${DISTRO:-ROCKNIX}-${DEVICE}.${ARCH}"
+
+# A device that builds in the root of another one keeps a link to it
+if [ -L "${OWN_BUILD}" ]; then
+  rm "${OWN_BUILD}"
+fi
+if [ "${OWN_BUILD}" != "${BUILD}" ]; then
+  if [ -d "${OWN_BUILD}" ]; then
+    echo "Removing stale build root."
+    rm -rf "${OWN_BUILD}"
+  fi
+  ln -s "$(basename "${BUILD}")" "${OWN_BUILD}"
+fi
+
+# Devices that share a build root have to take turns
+mkdir -p "${BUILD}"
+exec 8>"${BUILD}/.lock"
+if ! flock --nonblock 8; then
+  echo "Waiting for another build to finish in ${BUILD}"
+  flock 8
+fi
+
 scripts/build_tools
 
 . config/options ""
@@ -23,39 +46,7 @@ scripts/build_tools
 echo "Building ${DISTRO} for ${DEVICE}"
 
 # Collect packages to clean
-PKG_CLEAN=""
-
-# Handle DEVICE_ROOT logic
-if [ -n "${DEVICE_ROOT}" ]; then
-  if [ "${DEVICE_ROOT}" != "${DEVICE}" ]; then
-    # Remove existing build directory if present
-    if [ -d "build.${DISTRO}-${DEVICE}.${ARCH}" ]; then
-      echo "Removing stale build root."
-      rm -rf build.${DISTRO}-${DEVICE}.${ARCH}
-    fi
-
-    # Ensure DEVICE_ROOT is built before DEVICE
-    if [ ! -d "build.${DISTRO}-${DEVICE_ROOT}.${ARCH}" ]; then
-      echo "ERROR: Can't find build root build.${DISTRO}-${DEVICE_ROOT}.${ARCH}"
-      echo "You need to build ${DEVICE_ROOT} before ${DEVICE}"
-      exit 1
-    fi
-
-    # Link build directory to DEVICE_ROOT
-    if [ ! -L "build.${DISTRO}-${DEVICE}.${ARCH}" ]; then
-      ln -sf build.${DISTRO}-${DEVICE_ROOT}.${ARCH} build.${DISTRO}-${DEVICE}.${ARCH}
-    fi
-
-    # Link sources if necessary
-    if [ -d "sources-${DEVICE_ROOT}" ] && [ ! -L "sources-${DEVICE}" ]; then
-      ln -sf sources-${DEVICE_ROOT} sources-${DEVICE}
-    fi
-  fi
-  PKG_CLEAN+=" ${CLEAN_DEVICE_ROOT}"
-fi
-
-# Add standard packages to clean
-PKG_CLEAN+=" ${CLEAN_NETWORK} ${CLEAN_OS_BASE} ${CLEAN_PACKAGES}"
+PKG_CLEAN="${CLEAN_NETWORK} ${CLEAN_OS_BASE} ${CLEAN_PACKAGES}"
 
 if [ -z "${DIRTY}" ]; then
   # Clean packages to ensure build date and version are updated
@@ -63,7 +54,6 @@ if [ -z "${DIRTY}" ]; then
     echo "Clean: ${package}"
     ./scripts/clean "${package}" 2>/dev/null || true
   done
-  rm -rf build.${DISTRO}-${DEVICE_ROOT}.${ARCH}/{.stamps/initramfs,initramfs}
 fi
 
 # Prune old releases
@@ -72,7 +62,7 @@ rm -f ./release/${DISTRO}-${DEVICE}.${ARCH}-*
 rm -f ./target/${DISTRO}-${DEVICE}.${ARCH}-*
 
 # Remove image root
-rm -rf ./build.${DISTRO}-${DEVICE}.${ARCH}/image
+rm -rf "${BUILD}/image"
 
 case "${ARCH}" in
   arm)

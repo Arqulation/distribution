@@ -22,6 +22,7 @@ mkpkg-temp
 /lost+found/
 
 # symlinks...
+/build.*
 /sources
 /.work
 

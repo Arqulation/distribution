@@ -12,7 +12,7 @@ set -e
 TOOLS="toolchain:host llvm:host qt6:host glslang:host spirv-tools:host heimdal:host"
 
 shared() {
-  env DEVICE= ARCH=aarch64 BUILD_SUFFIX=shared-tools AUTOREMOVE=yes "${@}"
+  env DEVICE= DEVICE_ROOT= ARCH=aarch64 BUILD_SUFFIX=shared-tools AUTOREMOVE=yes "${@}"
 }
 
 # x86_64 has an llvm of its own
