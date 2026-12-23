@@ -29,10 +29,15 @@ make_target() {
 }
 
 makeinstall_target() {
-  mkdir -p ${INSTALL}/usr/lib/libretro
+  if [ "${ARCH}" != "aarch64" ]; then
+    mkdir -p ${INSTALL}/usr/lib/libretro
+      cp -a desmume/src/frontend/libretro/desmume_libretro.so ${INSTALL}/usr/lib/libretro
+  fi
+}
+
+post_install() {
   if [ "${ARCH}" = "aarch64" ]; then
-    cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/desmume-*/usr/lib/libretro/desmume_libretro.so ${INSTALL}/usr/lib/libretro
-  else
-    cp -a desmume/src/frontend/libretro/desmume_libretro.so ${INSTALL}/usr/lib/libretro
+    mkdir -p ${INSTALL}/usr/lib/libretro
+      cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/desmume-*/usr/lib/libretro/desmume_libretro.so ${INSTALL}/usr/lib/libretro
   fi
 }

@@ -91,12 +91,6 @@ jobs:
       - name: Clean up compressed emu-standalone file
         run: rm build.emu-standalone.tar*
 
-      # clean to rebuild retroarch with 32bit enabled
-      - name: Clean retroarch
-        run: |
-          ./scripts/get_env > .env
-          docker run --init --env-file .env --rm --user $(id -u):$(id -g) -v ${PWD}:${PWD} -w ${PWD} "ghcr.io/${{ inputs.OWNER_LC }}/rocknix-build:latest" \
-            bash -c "./scripts/clean retroarch"
       # clean to rebuild emulationstation with credentials
       - name: Clean emulationstation
         run: |

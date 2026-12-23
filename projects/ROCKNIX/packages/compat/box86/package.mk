@@ -58,42 +58,25 @@ case ${DEVICE} in
 esac
 
 makeinstall_target() {
-  case ${TARGET_ARCH} in
-    arm)
-      mkdir -p ${INSTALL}/usr/share/box86/lib
-        cp ${PKG_BUILD}/x86lib/* ${INSTALL}/usr/share/box86/lib
+  if [ "${TARGET_ARCH}" = "arm" ]; then
+    mkdir -p ${INSTALL}/usr/share/box86/lib
+      cp ${PKG_BUILD}/x86lib/* ${INSTALL}/usr/share/box86/lib
 
-      mkdir -p ${INSTALL}/usr/bin
-        cp ${PKG_BUILD}/.${TARGET_NAME}/box86 ${INSTALL}/usr/bin/
-        cp ${PKG_BUILD}/tests/bash ${INSTALL}/usr/bin/bash-x86
+    mkdir -p ${INSTALL}/usr/bin
+      cp ${PKG_BUILD}/.${TARGET_NAME}/box86 ${INSTALL}/usr/bin/
+      cp ${PKG_BUILD}/tests/bash ${INSTALL}/usr/bin/bash-x86
 
-      mkdir -p ${INSTALL}/etc/binfmt.d
+    mkdir -p ${INSTALL}/etc/binfmt.d
       cp ${PKG_BUILD}/.${TARGET_NAME}/system/box86.conf ${INSTALL}/etc/binfmt.d
-      ;;
-    aarch64)
-      mkdir -p ${INSTALL}/usr/share/box86/lib
-        cp -vP ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/${PKG_NAME}-*/usr/share/box86/lib/* ${INSTALL}/usr/share/box86/lib
+      ln -sf /storage/.config/box86.box86rc ${INSTALL}/etc/box86.box86rc
 
-      mkdir -p ${INSTALL}/usr/bin
-        cp -vP ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/${PKG_NAME}-*/usr/bin/* ${INSTALL}/usr/bin
-
-      mkdir -p ${INSTALL}/usr/config
-        cp -vP ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/${PKG_NAME}-*/usr/config/box86.box86rc ${INSTALL}/usr/config/box86.box86rc
-
-      mkdir -p ${INSTALL}/etc/binfmt.d
-        cp -vP ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/${PKG_NAME}-*/etc/binfmt.d/box86.conf ${INSTALL}/etc/binfmt.d
-      ;;
-  esac
-
-  mkdir -p ${INSTALL}/usr/config
-    cp ${ROOT}/build.${DISTRO}-${DEVICE}.arm/build/${PKG_NAME}-*/system/box86.box86rc ${INSTALL}/usr/config/box86.box86rc
-
-  mkdir -p ${INSTALL}/etc
-    ln -sf /storage/.config/box86.box86rc ${INSTALL}/etc/box86.box86rc
+    mkdir -p ${INSTALL}/usr/config
+      cp ${PKG_BUILD}/system/box86.box86rc ${INSTALL}/usr/config
+  fi
 }
 
-if [ ! "${ENABLE_32BIT}" == "true" ]; then
-  makeinstall_target() {
-    true
-  }
-fi
+post_install() {
+  if [ "${TARGET_ARCH}" = "aarch64" ] && [ "${ENABLE_32BIT}" = "true" ]; then
+    cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/${PKG_NAME}-*/{etc,usr} ${INSTALL}
+  fi
+}
