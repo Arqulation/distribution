@@ -127,6 +127,9 @@ jobs:
             echo "OFFICIAL=no" >> $GITHUB_OUTPUT
             echo "NIGHTLY=yes" >> $GITHUB_OUTPUT
           fi
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: projects/ROCKNIX/devices
       - id: generate
         shell: bash
         run: |
@@ -154,10 +157,6 @@ jobs:
 
           if [[ "${{ github.event_name }}" == "schedule" ]]; then
             SCHEDULE_VAR="${{ vars.SCHEDULE_DEVICES }}"
-            if [[ -z "$SCHEDULE_VAR" ]]; then
-              echo "matrix=$ALL_DEVICES" >> $GITHUB_OUTPUT
-              exit 0
-            fi
             IFS=',' read -ra DEVICES <<< "$SCHEDULE_VAR"
             for D in "${DEVICES[@]}"; do
               D="${D// /}"
@@ -180,7 +179,13 @@ jobs:
           else
             MATRIX="[$SELECTED_MATRIX]"
           fi
-          
+
+          # Build every root once, and an image for each device that uses it
+          MATRIX=$(jq -r '.[].device' <<< "$MATRIX" | while read -r D; do
+            ROOT=$(grep -oP 'DEVICE_ROOT:-\K\w+' "projects/ROCKNIX/devices/$D/options" || echo "$D")
+            echo "$ROOT $D"
+          done | jq -Rnc '[inputs / " "] | group_by(.[0]) | map({device: .[0][0], project: "ROCKNIX", images: map(.[1])})')
+
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
   build-docker:
@@ -205,7 +210,7 @@ jobs:
 
   build-devices:
     if: (github.event_name != 'schedule') || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
-    name: Build Devices
+    name: Build Devices (${{ matrix.device }}, ${{ matrix.project }})
     needs:
       - set-envs
       - build-docker
@@ -219,6 +224,7 @@ jobs:
     with:
       PROJECT: ${{ matrix.project }}
       DEVICE: ${{ matrix.device }}
+      IMAGES: ${{ toJSON(matrix.images) }}
       OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
       NIGHTLY: ${{ needs.set-envs.outputs.NIGHTLY }}
       OFFICIAL: ${{ needs.set-envs.outputs.OFFICIAL }}
