@@ -29,9 +29,11 @@ makeinstall_target() {
     chmod 0755 ${INSTALL}/usr/bin/duckstation-sa
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
-  mkdir -p ${INSTALL}/usr/config/duckstation
-    cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/duckstation
-
   mkdir -p ${INSTALL}/usr/config/modules
     cp -a ${PKG_DIR}/sources/"Start Duckstation.sh" ${INSTALL}/usr/config/modules
+}
+
+post_install() {
+  mkdir -p ${INSTALL}/usr/config/duckstation
+    cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/duckstation
 }

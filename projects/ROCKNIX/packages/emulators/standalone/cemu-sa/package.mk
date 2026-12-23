@@ -56,9 +56,11 @@ makeinstall_target() {
     cp -a ${PKG_BUILD}/bin/Cemu_* ${INSTALL}/usr/bin/cemu
     cp -a ${PKG_DIR}/scripts/start_cemu.sh    ${INSTALL}/usr/bin/
 
-  mkdir -p ${INSTALL}/usr/config/Cemu
-    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/Cemu
-
   mkdir -p ${INSTALL}/usr/share/Cemu
     cp -a ${PKG_BUILD}/bin/{gameProfiles,resources} ${INSTALL}/usr/share/Cemu
+}
+
+post_install() {
+  mkdir -p ${INSTALL}/usr/config/Cemu
+    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/Cemu
 }

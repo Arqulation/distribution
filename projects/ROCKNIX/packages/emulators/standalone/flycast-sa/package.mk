@@ -42,11 +42,12 @@ makeinstall_target() {
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/config/flycast
-    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/flycast
     cp -a ${PKG_DIR}/config/flycast.gptk ${INSTALL}/usr/config/flycast
-    cp -a ${PKG_DIR}/config/SDL_Keyboard.cfg ${INSTALL}/usr/config/flycast/mappings
 }
 
 post_install() {
+  cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/flycast
+  cp -a ${PKG_DIR}/config/SDL_Keyboard.cfg ${INSTALL}/usr/config/flycast/mappings
+
   sed -e "s/@GRENDERER@/${GRENDERER}/g" -i ${INSTALL}/usr/bin/start_flycast.sh
 }

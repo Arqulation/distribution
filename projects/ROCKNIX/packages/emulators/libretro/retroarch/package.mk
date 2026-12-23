@@ -121,15 +121,6 @@ makeinstall_target() {
     cp -a ${PKG_BUILD}/libretro-common/audio/dsp_filters/*.so ${INSTALL}/usr/share/retroarch/filters/64bit/audio
     cp -a ${PKG_BUILD}/libretro-common/audio/dsp_filters/*.dsp ${INSTALL}/usr/share/retroarch/filters/64bit/audio
 
-  # General configuration
-  mkdir -p ${INSTALL}/usr/config/retroarch
-    if [ -d "${PKG_DIR}/sources/${DEVICE}" ]; then
-      cp -a ${PKG_DIR}/sources/${DEVICE}/* ${INSTALL}/usr/config/retroarch
-    else
-      echo "Configure retroarch for ${DEVICE}"
-      exit 1
-    fi
-
   # Make sure the shader directories exist for overlayfs.
   mkdir -p ${INSTALL}/usr/share/{common,glsl,slang}-shaders
     touch ${INSTALL}/usr/share/{common,glsl,slang}-shaders/.overlay
@@ -142,6 +133,15 @@ makeinstall_target() {
 }
 
 post_install() {
+  # General configuration
+  mkdir -p ${INSTALL}/usr/config/retroarch
+    if [ -d "${PKG_DIR}/sources/${DEVICE}" ]; then
+      cp -a ${PKG_DIR}/sources/${DEVICE}/* ${INSTALL}/usr/config/retroarch
+    else
+      echo "Configure retroarch for ${DEVICE}"
+      exit 1
+    fi
+
   enable_service tmp-cores.mount
   enable_service tmp-database.mount
   enable_service tmp-assets.mount

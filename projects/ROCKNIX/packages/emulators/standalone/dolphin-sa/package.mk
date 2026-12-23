@@ -88,11 +88,12 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/config/dolphin-emu
     cp -a ${PKG_BUILD}/Data/Sys/* ${INSTALL}/usr/config/dolphin-emu
-    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/dolphin-emu
     cp -a ${PKG_DIR}/triforce ${INSTALL}/usr/config/dolphin-emu/triforce_gecko_codes
 }
 
 post_install() {
+  cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/dolphin-emu
+
   # The Qt frontend renders straight to the compositor on every device. Patch 016 is
   # what makes this take effect; upstream otherwise rewrites the value back to xcb.
   EXPORTS="export QT_QPA_PLATFORM=wayland"
