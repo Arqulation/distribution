@@ -42,9 +42,9 @@ pkg_lock "${PKG_NAME}:${TARGET}" "build" "${PARENT_PKG}"
 
 mkdir -p ${STAMPS}/${PKG_NAME}
 STAMP=${STAMPS}/${PKG_NAME}/build_${TARGET}
+PKG_DEEPHASH=$(calculate_stamp "${TARGET}")
 if [ -f ${STAMP} ]; then
   . ${STAMP}
-  PKG_DEEPHASH=$(calculate_stamp)
 
   if [ "${PKG_DEEPHASH}" = "${STAMP_PKG_DEEPHASH}" -a "${BUILD_WITH_DEBUG}" = "${STAMP_BUILD_WITH_DEBUG}" ]; then
     # stamp matched: already built, do nothing
@@ -82,7 +82,6 @@ fi
 
 # virtual packages are not built as they only contain dependencies, so dont go further here
 if [ "${PKG_SECTION}" = "virtual" ]; then
-  PKG_DEEPHASH=$(calculate_stamp)
   for i in PKG_NAME PKG_DEEPHASH BUILD_WITH_DEBUG; do
     echo "STAMP_${i}=\"${!i}\"" >>${STAMP}
   done
@@ -607,7 +606,6 @@ fi
 
 cd ${ROOT}
 
-PKG_DEEPHASH=$(calculate_stamp)
 for i in PKG_NAME PKG_DEEPHASH BUILD_WITH_DEBUG; do
   echo "STAMP_${i}=\"${!i}\"" >>${STAMP}
 done

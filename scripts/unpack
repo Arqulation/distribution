@@ -37,12 +37,11 @@ STAMP="${PKG_BUILD}/.rocknix-unpack"
 mkdir -p ${BUILD}/build
 
 # Perform a wildcard match on the package to ensure old versions are cleaned too
-PKG_DEEPHASH=
+PKG_DEEPHASH=$(calculate_stamp)
 for i in ${BUILD}/build/${PKG_NAME}-*; do
   if [ -d ${i} ] && [ -f "${i}/.rocknix-unpack" ]; then
     . "${i}/.rocknix-unpack"
     if [ "${STAMP_PKG_NAME}" = "${PKG_NAME}" ]; then
-      [ -z "${PKG_DEEPHASH}" ] && PKG_DEEPHASH=$(calculate_stamp)
       if [ ! "${PKG_DEEPHASH}" = "${STAMP_PKG_DEEPHASH}" ]; then
         ${SCRIPTS}/clean "${PKG_NAME}"
       fi
@@ -219,7 +218,6 @@ if [ "${PKG_SECTION}" != "virtual" ]; then
   mkdir -p "${PKG_BUILD}"
   echo "INFO_PKG_NAME=\"${PKG_NAME}\"" >"${PKG_BUILD}/.rocknix-package"
 
-  PKG_DEEPHASH=$(calculate_stamp)
   for i in PKG_NAME PKG_DEEPHASH; do
     echo "STAMP_${i}=\"${!i}\"" >>"${STAMP}"
   done

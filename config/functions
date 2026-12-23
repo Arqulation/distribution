@@ -1123,6 +1123,61 @@ get_global_pkg_directory() {
   done
 }
 
+# Print what decides how a package is built besides its files: the values its
+# recipe ended up with, and every other value its build steps read. Devices that
+# share a build folder differ only in these. Covers all targets unless ${1}
+# names one.
+package_settings() {
+  local targets="${1:-target|host|init|bootstrap}" fn file fns names var dir dirs
+
+  while read -r fn _ file; do
+    [[ ${file} =~ /package\.mk$ ]] || continue
+    [[ ${fn} =~ ^(pre_|post_)?install$|addon ]] && continue
+    [[ ${fn} =~ _(target|host|init|bootstrap)$ && ! ${fn} =~ _(${targets})$ ]] && continue
+    fns+=" ${fn}"
+  done < <(shopt -s extdebug; declare -F $(compgen -A function))
+
+  [ -n "${fns}" ] && names="$(declare -f ${fns} | grep -oE '\$\{?[!#]?[A-Z][A-Z0-9_]+' | tr -d '${!#')"
+  if [ "${1}" != "host" ]; then
+    names+=" TARGET_CFLAGS TARGET_CXXFLAGS TARGET_LDFLAGS LTO_SUPPORT GOLD_SUPPORT HARDENING_SUPPORT"
+  fi
+
+  for var in ${!PKG_*} ${names}; do
+    case ${var} in
+      # these do not say anything about the package
+      ARCH|TARGET_ARCH|PKG_CONFIG|PKG_CONFIG_PATH|PKG_CONFIG_LIBDIR|PKG_CONFIG_SYSROOT_*|PKG_CONFIG_ALLOW_SYSTEM_*| \
+      PKG_CURRENT_CALL*|PKG_DEEPHASH|INSTALL|HOME|USER| \
+      AR|AS|CC|CPP|CXX|HOSTCC|HOSTCXX|HOST_CC|HOST_CXX|LD|NM|OBJCOPY|OBJDUMP|RANLIB|STRIP| \
+      CFLAGS|CPPFLAGS|CXXFLAGS|LDFLAGS|MAKEFLAGS|CMAKE|CMAKE_CONF|RUST_TARGET|CONCURRENCY_MAKE_LEVEL)
+        continue
+        ;;
+      # calculate_stamp hashes the files themselves
+      PKG_NEED_UNPACK)
+        continue
+        ;;
+      PKG_*_TARGET|PKG_*_HOST|PKG_*_INIT|PKG_*_BOOTSTRAP)
+        [[ ${var,,} =~ _(${targets})$ ]] || continue
+        ;;
+      # a folder that does not exist changes nothing
+      PKG_PATCH_DIRS)
+        for dir in ${PKG_PATCH_DIRS}; do
+          if [[ ${dir} =~ ^/ ]] || [ -d "${PKG_DIR}/patches/${dir}" ] || \
+             [ -d "${PROJECT_DIR}/${PROJECT}/patches/${PKG_NAME}/${dir}" ] || \
+             [ -d "${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/patches/${PKG_NAME}/${dir}" ]; then
+            dirs+=" ${dir}"
+          fi
+        done
+        echo "${var}=${dirs}"
+        continue
+        ;;
+    esac
+    if [ -n "${!var+set}" ]; then
+      echo "${var}=${!var@Q}"
+    fi
+  done | LC_ALL=C sort -u | sed -e "s|${BUILD}|BUILD|g" -e "s|${ROOT}|ROOT|g" -e "s|${TARGET_NAME}|TARGET_NAME|g"
+}
+
+# ${1}: the target whose settings count, or none for all of them
 calculate_stamp() {
   local stamp data global_dir
 
@@ -1142,6 +1197,7 @@ calculate_stamp() {
 
   data="$(find -L ${stamp} -type f -not -name '.*' -print0 2>/dev/null | sed -z "s|^${ROOT}/||" | LC_ALL=C sort -zu | xargs -0 sha256sum)"
   [ -n "${PKG_STAMP}" ] && data+=$'\n'"$(echo "${PKG_STAMP}" | sha256sum)"
+  data+=$'\n'"$(package_settings "${1}" | sha256sum)"
 
   echo "${data}" | sha256sum | cut -d" " -f1
 }
