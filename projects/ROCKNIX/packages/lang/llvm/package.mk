@@ -15,6 +15,7 @@ PKG_TOOLCHAIN="cmake"
 
 if listcontains "${GRAPHIC_DRIVERS}" "iris"; then
   PKG_DEPENDS_UNPACK="spirv-headers spirv-llvm-translator"
+  PKG_BUILD_SPIRV="yes"
 fi
 
 PKG_CMAKE_OPTS_COMMON="-DLLVM_INCLUDE_TOOLS=ON \
@@ -48,7 +49,7 @@ PKG_CMAKE_OPTS_COMMON="-DLLVM_INCLUDE_TOOLS=ON \
                        -DCMAKE_SKIP_RPATH=ON"
 
 post_unpack() {
-  if listcontains "${GRAPHIC_DRIVERS}" "iris"; then
+  if [ "${PKG_BUILD_SPIRV}" = "yes" ]; then
     mkdir -p "${PKG_BUILD}"/llvm/projects/{SPIRV-Headers,SPIRV-LLVM-Translator}
       tar --strip-components=1 \
         -xf "${SOURCES}/spirv-headers/spirv-headers-$(get_pkg_version spirv-headers).tar.gz" \
@@ -98,7 +99,7 @@ pre_configure_host() {
 post_make_host() {
   ninja ${NINJA_OPTS} llvm-config llvm-objcopy llvm-tblgen llvm-min-tblgen
 
-  if listcontains "${GRAPHIC_DRIVERS}" "iris"; then
+  if [ "${PKG_BUILD_SPIRV}" = "yes" ]; then
     ninja ${NINJA_OPTS} llvm-as llvm-link llvm-spirv opt
   fi
 }
@@ -112,7 +113,7 @@ post_makeinstall_host() {
     cp -a bin/lld ${TOOLCHAIN}/bin
     cp -a bin/ld.lld ${TOOLCHAIN}/bin
 
-  if listcontains "${GRAPHIC_DRIVERS}" "iris"; then
+  if [ "${PKG_BUILD_SPIRV}" = "yes" ]; then
     cp -a bin/{llvm-as,llvm-link,llvm-spirv,opt} "${TOOLCHAIN}/bin"
   fi
 }
