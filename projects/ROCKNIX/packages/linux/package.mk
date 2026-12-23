@@ -5,7 +5,7 @@
 PKG_NAME="linux"
 PKG_LICENSE="GPL"
 PKG_SITE="http://www.kernel.org"
-PKG_DEPENDS_HOST="ccache:host openssl:host"
+PKG_DEPENDS_HOST="ccache:host openssl:host linux-headers:host"
 PKG_DEPENDS_TARGET="linux:host kmod:host xz:host keyutils ncurses openssl:host ${KERNEL_EXTRA_DEPENDS_TARGET}"
 PKG_NEED_UNPACK="${LINUX_DEPENDS} $(get_pkg_directory initramfs) $(get_pkg_variable initramfs PKG_NEED_UNPACK)"
 PKG_NEED_UNPACK+=" ${PROJECT_DIR}/${PROJECT}/bootloader ${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/bootloader"
@@ -68,7 +68,6 @@ PKG_KERNEL_CFG_FILE=$(kernel_config_path) || die
 
 if [ -n "${KERNEL_TOOLCHAIN}" ]; then
   PKG_DEPENDS_TARGET+=" gcc-${KERNEL_TOOLCHAIN}:host"
-  HEADERS_ARCH=${TARGET_ARCH}
 else
   PKG_DEPENDS_TARGET+=" toolchain"
 fi
@@ -142,17 +141,7 @@ make_host() {
 }
 
 makeinstall_host() {
-  make \
-    ARCH=${HEADERS_ARCH:-${TARGET_KERNEL_ARCH}} \
-    HOSTCC="${TOOLCHAIN}/bin/host-gcc" \
-    HOSTCXX="${TOOLCHAIN}/bin/host-g++" \
-    HOSTCFLAGS="${HOST_CFLAGS}" \
-    HOSTCXXFLAGS="${HOST_CXXFLAGS}" \
-    HOSTLDFLAGS="${HOST_LDFLAGS}" \
-    INSTALL_HDR_PATH=dest \
-    headers_install
-  mkdir -p ${SYSROOT_PREFIX}/usr/include
-    cp -R dest/include/* ${SYSROOT_PREFIX}/usr/include
+  : # linux-headers:host installs the headers
 }
 
 pre_make_target() {
@@ -364,6 +353,9 @@ make_target() {
   DTC_FLAGS=-@ kernel_make ${KERNEL_TARGET} ${KERNEL_MAKE_EXTRACMD} modules
 
   if [ "${PKG_BUILD_PERF}" = "yes" ]; then
+    # perf needs the headers of its own kernel version
+    kernel_make headers
+
     ( cd tools/perf
 
       # arch specific perf build args
@@ -401,6 +393,7 @@ make_target() {
       CROSS_COMPILE="${TARGET_PREFIX}" \
       JOBS="${CONCURRENCY_MAKE_LEVEL}" \
       EXTRA_CFLAGS="-g -O2 -Wno-error=discarded-qualifiers" \
+      CC="${CC} -isystem ${PKG_BUILD}/usr/include" \
         make ${PERF_BUILD_ARGS} prefix=/usr
       mkdir -p ${INSTALL}/usr/bin
         cp perf ${INSTALL}/usr/bin
