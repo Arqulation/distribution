@@ -376,6 +376,7 @@ make_target() {
       WERROR=0 \
       NO_LIBPERL=1 \
       NO_LIBPYTHON=1 \
+      NO_PYTHON_MODULE=1 \
       NO_SLANG=1 \
       NO_GTK2=1 \
       NO_LIBNUMA=1 \

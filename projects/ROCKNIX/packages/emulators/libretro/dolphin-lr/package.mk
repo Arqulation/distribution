@@ -4,7 +4,7 @@
 PKG_NAME="dolphin-lr"
 PKG_VERSION="ef51acdf9160f57da0222c2f9a705b685b5690a5"
 PKG_LICENSE="GPL-2.0-or-later"
-PKG_DEPENDS_TARGET="toolchain retroarch libevdev libdrm ffmpeg zlib libpng lzo libusb"
+PKG_DEPENDS_TARGET="toolchain retroarch libevdev libdrm ffmpeg zlib libpng lzo libusb pugixml"
 PKG_SITE="https://github.com/libretro/dolphin"
 PKG_URL="${PKG_SITE}.git"
 PKG_LONGDESC="Dolphin Libretro, a Gamecube & Wii emulator core for Retroarch"
@@ -34,7 +34,8 @@ if [ "${VULKAN_SUPPORT}" = "yes" ]; then
 fi
 
 PKG_CMAKE_OPTS_TARGET+=" -DENABLE_EGL=ON \
-                         -DUSE_SHARED_ENET=OFF \
+                         -DUSE_SYSTEM_ENET=OFF \
+                         -DUSE_SYSTEM_HIDAPI=OFF \
                          -DUSE_UPNP=ON \
                          -DENABLE_NOGUI=ON \
                          -DENABLE_QT=OFF \

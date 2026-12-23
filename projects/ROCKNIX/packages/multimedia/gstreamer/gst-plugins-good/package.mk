@@ -13,6 +13,7 @@ PKG_LONGDESC="Good GStreamer plugins and helper libraries"
 PKG_MESON_OPTS_TARGET="-Dgdk-pixbuf=disabled \
                        -Dqt5=disabled \
                        -Dtaglib=disabled \
+                       -Dvpx=disabled \
                        -Dexamples=disabled \
                        -Dtests=disabled \
                        -Dnls=disabled"
