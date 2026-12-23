@@ -14,11 +14,11 @@ if [ ! "${OPENGL}" = "no" ]; then
   PKG_PATCH_DIRS+=" opengl"
 fi
 
-# 01-platform.patch turns PLATFORM=${DEVICE} into an aarch64 target
+# 01-platform.patch turns PLATFORM=rocknix into an aarch64 target
 if [ "${ARCH}" = "x86_64" ]; then
   PKG_MAKE_OPTS_TARGET+=" PLATFORM=x86-64"
 else
-  PKG_MAKE_OPTS_TARGET+=" PLATFORM=${DEVICE}"
+  PKG_MAKE_OPTS_TARGET+=" PLATFORM=rocknix"
 fi
 PKG_MAKE_OPTS_TARGET+=" all SDL_CONFIG=${SYSROOT_PREFIX}/usr/bin/sdl2-config"
 

@@ -25,8 +25,8 @@ diff -rupN amiberry.orig/Makefile amiberry/Makefile
 -# RK3326 e.g. Odroid Go Advance - 32-bit userspace
 -else ifneq (,$(findstring RK,$(PLATFORM)))
 -	CPPFLAGS += $(CPPFLAGS32) $(NEON_FLAGS)
-+# @DEVICE@
-+else ifeq ($(PLATFORM),@DEVICE@)
++# ROCKNIX
++else ifeq ($(PLATFORM),rocknix)
 +	CPPFLAGS += $(CPPFLAGS64) -O3 -ffast-math -DUSE_RENDER_THREAD
 +	AARCH64 = 1
  	HAVE_NEON = 1

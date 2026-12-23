@@ -11,7 +11,7 @@ PKG_DEPENDS_TARGET="toolchain retroarch"
 PKG_LONGDESC="Geolith is a highly accurate emulator for the Neo Geo AES, MVS, CD, and CDZ."
 PKG_TOOLCHAIN="make"
 
-PKG_MAKE_OPTS_TARGET="-C libretro platform=${DEVICE}"
+PKG_MAKE_OPTS_TARGET="-C libretro platform=rocknix"
 
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/lib/libretro

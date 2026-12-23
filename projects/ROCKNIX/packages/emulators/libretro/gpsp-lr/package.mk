@@ -12,7 +12,7 @@ PKG_LONGDESC="gameplaySP is a Gameboy Advance emulator for Playstation Portable"
 
 make_target() {
   if [ "${ARCH}" = "arm" ]; then
-    make platform=${DEVICE}
+    make platform=rocknix
   else
     :
   fi

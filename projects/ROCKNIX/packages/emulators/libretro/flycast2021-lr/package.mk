@@ -34,7 +34,7 @@ PKG_MAKE_OPTS_TARGET+=" ARCH=${TARGET_ARCH} HAVE_OPENMP=0 GIT_VERSION=${PKG_VERS
 pre_make_target() {
   export BUILD_SYSROOT=${SYSROOT_PREFIX}
   case ${ARCH} in
-    aarch64) PKG_MAKE_OPTS_TARGET+=" platform=${DEVICE}" ;;
+    aarch64) PKG_MAKE_OPTS_TARGET+=" platform=rocknix" ;;
   esac
 }
 
