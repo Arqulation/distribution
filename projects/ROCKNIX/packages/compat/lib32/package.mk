@@ -10,7 +10,7 @@ PKG_LONGDESC="ARM 32bit bundle for aarch64"
 PKG_TOOLCHAIN="manual"
 PKG_BUILD_FLAGS="-strip"
 
-makeinstall_target() {
+post_install() {
   case ${TARGET_ARCH} in
     aarch64)
       LIBARCH="arm"
@@ -18,7 +18,6 @@ makeinstall_target() {
       ;;
   esac
 
-  cd ${PKG_BUILD}
   LIBROOT="${ROOT}/build.${DISTRO}-${DEVICE}.${LIBARCH}/image/system/"
   mkdir -p ${INSTALL}/usr/lib32
   rsync -al ${LIBROOT}/usr/lib/* ${INSTALL}/usr/lib32 >/dev/null 2>&1

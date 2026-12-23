@@ -27,10 +27,7 @@ post_unpack() {
 }
 
 makeinstall_target() {
-  if [ "${ARCH}" = "aarch64" ]; then
-    mkdir -p ${INSTALL}
-      cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/daedalusx64-sa-${PKG_VERSION}/usr ${INSTALL}
-  else
+  if [ "${ARCH}" != "aarch64" ]; then
     mkdir -p ${INSTALL}/usr/bin
       cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
@@ -39,5 +36,11 @@ makeinstall_target() {
       cp -a ${PKG_DIR}/config/* ${INSTALL}/usr/config/DaedalusX64
       cp -a ${PKG_BUILD}/Data/* ${INSTALL}/usr/config/DaedalusX64
       cp -a ${PKG_BUILD}/Source/SysGL/HLEGraphics/n64.psh ${INSTALL}/usr/config/DaedalusX64
+  fi
+}
+
+post_install() {
+  if [ "${ARCH}" = "aarch64" ]; then
+    cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/daedalusx64-sa-${PKG_VERSION}/usr ${INSTALL}
   fi
 }

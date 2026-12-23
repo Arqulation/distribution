@@ -22,7 +22,6 @@ jobs:
       DEVICE: ${{ inputs.DEVICE }}
       ARCH: arm
       AUTOREMOVE: "yes"
-      AUTOREMOVE_BLOCK: "box86"
       DISABLE_COLORS: yes
       CCACHE_COMPILERCHECK: content
       CCACHE_COMPRESS: 1
@@ -103,15 +102,8 @@ jobs:
 
       - name: Compress directory
         run: |
-          find build.ROCKNIX-${{ inputs.DEVICE }}.arm \
-          -path build.ROCKNIX-${{ inputs.DEVICE }}.arm/build -prune -o \
-          -print > filelist.txt
-  
-          find build.ROCKNIX-${{ inputs.DEVICE }}.arm/build -maxdepth 1 -type d -name 'box86-*' | head -n 1 | while read boxdir; do
-            find "$boxdir" -print >> filelist.txt
-          done
-  
-          tar --zstd -cf build.arm.tar.zst --files-from=filelist.txt
+          tar --zstd --exclude=build.ROCKNIX-${{ inputs.DEVICE }}.arm/build \
+            -cf build.arm.tar.zst build.ROCKNIX-${{ inputs.DEVICE }}.arm
       - uses: actions/upload-artifact@v7
         with:
           name: arm (${{ inputs.DEVICE }})

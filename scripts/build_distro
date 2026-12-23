@@ -25,10 +25,6 @@ echo "Building ${DISTRO} for ${DEVICE}"
 # Collect packages to clean
 PKG_CLEAN=""
 
-if [ "${ENABLE_32BIT}" == "true" ]; then
-  PKG_CLEAN+=" ${CLEAN_EMU_32BIT}"
-fi
-
 # Handle DEVICE_ROOT logic
 if [ -n "${DEVICE_ROOT}" ]; then
   if [ "${DEVICE_ROOT}" != "${DEVICE}" ]; then

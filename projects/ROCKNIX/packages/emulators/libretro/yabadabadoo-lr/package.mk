@@ -41,10 +41,15 @@ pre_configure_target() {
 }
 
 makeinstall_target() {
-  mkdir -p ${INSTALL}/usr/lib/libretro
+  if [ "${ARCH}" != "aarch64" ]; then
+    mkdir -p ${INSTALL}/usr/lib/libretro
+      cp -a yabause/src/libretro/yabadabadoo_libretro.so ${INSTALL}/usr/lib/libretro
+  fi
+}
+
+post_install() {
   if [ "${ARCH}" = "aarch64" ]; then
-    cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/yabadabadoo-*/usr/lib/libretro/yabadabadoo_libretro.so ${INSTALL}/usr/lib/libretro
-  else
-    cp -a yabause/src/libretro/yabadabadoo_libretro.so ${INSTALL}/usr/lib/libretro
+    mkdir -p ${INSTALL}/usr/lib/libretro
+      cp -a ${ROOT}/build.${DISTRO}-${DEVICE}.arm/install_pkg/yabadabadoo-*/usr/lib/libretro/yabadabadoo_libretro.so ${INSTALL}/usr/lib/libretro
   fi
 }
