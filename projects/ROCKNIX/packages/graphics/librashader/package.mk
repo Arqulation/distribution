@@ -14,7 +14,7 @@ make_target() {
   unset CMAKE
 
   cargo build \
-    --target ${TARGET_NAME} \
+    --target ${RUST_TARGET} \
     --features stable \
     --release
 }
@@ -24,12 +24,12 @@ makeinstall_target() {
   mkdir -p ${SYSROOT_PREFIX}/usr/include/librashader
   mkdir -p ${INSTALL}/usr/lib
 
-  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${TARGET_NAME}/release/liblibrashader_capi.so ${SYSROOT_PREFIX}/usr/lib/librashader.so.2
+  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${RUST_TARGET}/release/liblibrashader_capi.so ${SYSROOT_PREFIX}/usr/lib/librashader.so.2
   ln -sf ${SYSROOT_PREFIX}/usr/lib/librashader.so.2 ${SYSROOT_PREFIX}/usr/lib/librashader.so
 
   cp ${PKG_BUILD}/pkg/librashader.pc ${SYSROOT_PREFIX}/usr/lib/pkgconfig/librashader.pc
   cp ${PKG_BUILD}/include/* ${SYSROOT_PREFIX}/usr/include/librashader/
 
-  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${TARGET_NAME}/release/liblibrashader_capi.so ${INSTALL}/usr/lib/librashader.so.2
+  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${RUST_TARGET}/release/liblibrashader_capi.so ${INSTALL}/usr/lib/librashader.so.2
   ln -sf ${INSTALL}/usr/lib/librashader.so.2 ${INSTALL}/usr/lib/librashader.so
 }
