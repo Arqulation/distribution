@@ -3,8 +3,6 @@
 
 . ${ROOT}/packages/audio/alsa-utils/package.mk
 
-PKG_DEPENDS_TARGET+=" alsa-ucm-conf"
-
 post_makeinstall_target() {
   rm -rf ${INSTALL}/lib ${INSTALL}/var
   rm -rf ${INSTALL}/usr/share/alsa/speaker-test
