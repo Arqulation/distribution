@@ -65,7 +65,9 @@ makeinstall_target() {
     if [ -e "${PKG_BUILD}/projects/unix/mupen64plus-input-sdl-simple.so" ]; then
       install -m 0644 ${PKG_BUILD}/projects/unix/mupen64plus-input-sdl-simple.so ${INSTALL}/usr/local/lib/mupen64plus
     fi
+}
 
+post_install() {
   mkdir -p ${INSTALL}/usr/local/share/mupen64plus
     cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/local/share/mupen64plus
 }

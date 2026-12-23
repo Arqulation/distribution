@@ -57,11 +57,12 @@ makeinstall_target() {
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/config/melonDS
-    cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/melonDS
     cp -a ${PKG_DIR}/config/melonDS.gptk ${INSTALL}/usr/config/melonDS
 }
 
 post_install() {
+  cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/melonDS
+
   PANFROST=""
   [ "${GRAPHICS_DRIVER}" = "panfrost" ] && PANFROST="export MESA_GL_VERSION_OVERRIDE=3.3"
 

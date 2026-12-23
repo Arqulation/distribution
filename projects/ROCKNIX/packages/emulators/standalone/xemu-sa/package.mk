@@ -117,11 +117,12 @@ makeinstall_target() {
     cp -a ${PKG_DIR}/scripts/start_xemu.sh ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/config/xemu
-    cp -a ${PKG_DIR}/config/${DEVICE}/xemu.toml ${INSTALL}/usr/config/xemu
     #Download HDD IMAGE
     curl -Lo ${INSTALL}/usr/config/xemu/hdd.zip ${PKG_HDD_IMAGE}
 }
 
 post_install() {
+  cp -a ${PKG_DIR}/config/${DEVICE}/xemu.toml ${INSTALL}/usr/config/xemu
+
   sed -e "s/@GRENDERER@/${GRENDERER}/g" -i ${INSTALL}/usr/bin/start_xemu.sh
 }

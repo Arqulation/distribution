@@ -113,13 +113,14 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/config
     cp -a ${PKG_DIR}/config/common/ARMSX2 ${INSTALL}/usr/config
-    case ${DEVICE} in
-      S922X) cp -a ${PKG_DIR}/config/S922X/ARMSX2 ${INSTALL}/usr/config ;;
-      *) cp -a ${PKG_DIR}/config/inputplumber/ARMSX2 ${INSTALL}/usr/config ;;
-    esac
 }
 
 post_install() {
+  case ${DEVICE} in
+    S922X) cp -a ${PKG_DIR}/config/S922X/ARMSX2 ${INSTALL}/usr/config ;;
+    *) cp -a ${PKG_DIR}/config/inputplumber/ARMSX2 ${INSTALL}/usr/config ;;
+  esac
+
   GRAPHICS=""
   case ${GRAPHICS_DRIVER} in
     panfrost) GRAPHICS="export MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330" ;;

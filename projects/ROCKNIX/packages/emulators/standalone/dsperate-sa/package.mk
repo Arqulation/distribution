@@ -16,7 +16,9 @@ makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
     cp -a ${PKG_BUILD}/dsperate ${INSTALL}/usr/bin
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
+}
 
+post_install() {
   case ${DEVICE} in
     RK3566|RK3576|SM4450|SM6450|SM6115|SM8250|SM8550|SM7675|SM8650|SM8750|SDM845) CONFIG="InputPlumber" ;;
     *) CONFIG="${DEVICE}" ;;

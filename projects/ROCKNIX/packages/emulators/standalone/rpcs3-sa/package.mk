@@ -53,9 +53,6 @@ makeinstall_target() {
     mv ${INSTALL}/usr/bin/rpcs3 ${INSTALL}/usr/bin/rpcs3-sa
     cp -a ${PKG_DIR}/scripts/start_rpcs3.sh ${INSTALL}/usr/bin
 
-  mkdir -p ${INSTALL}/usr/config/rpcs3
-    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/rpcs3
-
   mkdir -p ${INSTALL}/usr/config/rpcs3/GuiConfigs
     CONFIG_DB="${PKG_BUILD}/config_database.dat"
     if curl -fLo "${CONFIG_DB}" "${PKG_WIKI_CONFIG_DB}" && grep -q '"games"' "${CONFIG_DB}"; then
@@ -63,4 +60,9 @@ makeinstall_target() {
     else
       log_qa_check "config_database" "could not fetch a valid config database from ${PKG_WIKI_CONFIG_DB}"
     fi
+}
+
+post_install() {
+  mkdir -p ${INSTALL}/usr/config/rpcs3
+    cp -aL ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/config/rpcs3
 }

@@ -85,12 +85,7 @@ PKG_MESON_OPTS_TARGET="-Ddocs=disabled \
                        -Dlegacy-rtkit=false"
 
 case ${DEVICE} in
-  SM6115|SM8550|SM8650|SM8750)
-    PKG_PIPEWIRE_QUANTUM="960"
-    PKG_PIPEWIRE_PULSE_QUANTUM="960"
-    ;;
   SM8250)
-    PKG_PIPEWIRE_PULSE_QUANTUM="1024"
     PKG_MESON_OPTS_TARGET+=" -Drtprio-client=99"
     ;;
 esac
@@ -106,6 +101,18 @@ post_makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/share/dbus-1/system.d
     cp ${PKG_DIR}/config/pipewire-pulse-dbus.conf ${INSTALL}/usr/share/dbus-1/system.d
+}
+
+post_install() {
+  case ${DEVICE} in
+    SM6115|SM8550|SM8650|SM8750)
+      PKG_PIPEWIRE_QUANTUM="960"
+      PKG_PIPEWIRE_PULSE_QUANTUM="960"
+      ;;
+    SM8250)
+      PKG_PIPEWIRE_PULSE_QUANTUM="1024"
+      ;;
+  esac
 
   if [ -n "${PKG_PIPEWIRE_QUANTUM}" ]; then
     mkdir -p ${INSTALL}/usr/share/pipewire/pipewire.conf.d
@@ -126,9 +133,7 @@ pulse.properties = {
 }
 EOF
   fi
-}
 
-post_install() {
   add_user pipewire x 982 980 "pipewire-daemon" "/var/run/pipewire" "/bin/sh"
   add_group pipewire 980
   mkdir -p ${INSTALL}/etc/alsa/conf.d

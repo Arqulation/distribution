@@ -28,8 +28,11 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/config/nanoboyadvance
     cp -a ${PKG_DIR}/config/config.toml ${INSTALL}/usr/config/nanoboyadvance
-    cp -a ${PKG_DIR}/config/${DEVICE}/keymap.toml ${INSTALL}/usr/config/nanoboyadvance
 
   mkdir -p ${INSTALL}/usr/config/nanoboyadvance/bios
     curl -Lo ${INSTALL}/usr/config/nanoboyadvance/bios/gba_bios.bin ${PKG_OPEN_SOURCE_BIOS}
+}
+
+post_install() {
+  cp -a ${PKG_DIR}/config/${DEVICE}/keymap.toml ${INSTALL}/usr/config/nanoboyadvance
 }
