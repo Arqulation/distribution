@@ -14,6 +14,7 @@ PKG_BUILD_FLAGS="-cfg-libs"
 PKG_CONFIGURE_OPTS_TARGET="--host=${TARGET_NAME} \
                            --backend=sdl \
                            --disable-alsa \
+                           --disable-faad \
                            --with-sdl-prefix=${SYSROOT_PREFIX}/usr/bin \
                            --disable-debug \
                            --enable-release \

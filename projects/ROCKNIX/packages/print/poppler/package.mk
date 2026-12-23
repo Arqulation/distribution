@@ -9,7 +9,7 @@ PKG_SHA256="214a99df67b398c0cc141a0cfe16e45c1f708b7651f9fef28db298a0bfd513e9"
 PKG_LICENSE="GPL"
 PKG_SITE="https://gitlab.freedesktop.org/poppler/poppler"
 PKG_URL="${PKG_SITE}/-/archive/${PKG_NAME}-${PKG_VERSION}/${PKG_NAME}-${PKG_NAME}-${PKG_VERSION}.tar.bz2"
-PKG_DEPENDS_TARGET="toolchain zlib libpng libjpeg-turbo fontconfig boost"
+PKG_DEPENDS_TARGET="toolchain zlib libpng libjpeg-turbo fontconfig boost cairo curl glib nss tiff"
 PKG_LONGDESC="This is Poppler, a library for rendering PDF files, and examining or modifying their structure."
 PKG_TOOLCHAIN="cmake"
 
