@@ -3,7 +3,6 @@
 
 . ${ROOT}/packages/audio/alsa-lib/package.mk
 
-PKG_DEPENDS_TARGET+=" alsa-ucm-conf alsa-topology-conf"
 PKG_PATCH_DIRS+=" ${DEVICE}"
 PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET/--disable-largefile/}"
 
