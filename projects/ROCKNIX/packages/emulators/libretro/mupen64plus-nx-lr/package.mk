@@ -41,7 +41,7 @@ pre_configure_target() {
   fi
 
   case ${ARCH} in
-    aarch64) PKG_MAKE_OPTS_TARGET+=" platform=${DEVICE}" ;;
+    aarch64) PKG_MAKE_OPTS_TARGET+=" platform=rocknix" ;;
   esac
 }
 

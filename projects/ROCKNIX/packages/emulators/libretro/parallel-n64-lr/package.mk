@@ -24,7 +24,11 @@ if [ "${VULKAN_SUPPORT}" = "yes" ] && [ ${DEVICE} = "AMD64" ]; then
   PKG_MAKE_OPTS_TARGET+=" HAVE_PARALLEL=1"
 fi
 
-PKG_MAKE_OPTS_TARGET+=" platform=${DEVICE}"
+if [ "${ARCH}" = "x86_64" ]; then
+  PKG_MAKE_OPTS_TARGET+=" platform=rocknix-x86_64"
+else
+  PKG_MAKE_OPTS_TARGET+=" platform=rocknix"
+fi
 
 post_unpackt() {
   if [ "${ARCH}" = "x86_64" ]; then

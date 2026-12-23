@@ -5,8 +5,8 @@ diff -rupN geolith-libretro.orig/libretro/Makefile geolith-libretro/libretro/Mak
  	FLAGS += -mcpu=cortex-a72 -mtune=cortex-a72
  	FLAGS += -fomit-frame-pointer -ffast-math
  
-+# @DEVICE@
-+else ifeq ($(platform), @DEVICE@)
++# ROCKNIX
++else ifeq ($(platform), rocknix)
 +        TARGET := $(TARGET_NAME)_libretro.so
 +        fpic := -fPIC
 +        SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
