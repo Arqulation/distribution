@@ -16,6 +16,7 @@ case ${DEVICE} in
   RK3588|S922X|RK3399|RK3566*|SM4450|SM6450|SM8250|SM8550|SM7675|SM8650|SM8750|AMD64|SDM845)
     PKG_DEPENDS_TARGET+=" mupen64plus-sa-simplecore"
     PKG_DEPENDS_UNPACK+=" mupen64plus-sa-simplecore"
+    PKG_BUILD_SIMPLE="yes"
     ;;
 esac
 
@@ -50,14 +51,12 @@ make_target() {
   make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
   cp -a ${PKG_BUILD}/projects/unix/mupen64plus ${PKG_BUILD}/projects/unix/mupen64plus-base
 
-  case ${DEVICE} in
-    RK3588|S922X|RK3399|RK3566*|SM4450|SM6450|SM8250|SM8550|SM7675|SM8650|SM8750|AMD64|SDM845)
-      export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
-      export CFLAGS="${CFLAGS} -DSIMPLECORE"
-      make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
-      cp -a ${PKG_BUILD}/projects/unix/mupen64plus ${PKG_BUILD}/projects/unix/mupen64plus-simple
-      ;;
-  esac
+  if [ "${PKG_BUILD_SIMPLE}" = "yes" ]; then
+    export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
+    export CFLAGS="${CFLAGS} -DSIMPLECORE"
+    make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
+    cp -a ${PKG_BUILD}/projects/unix/mupen64plus ${PKG_BUILD}/projects/unix/mupen64plus-simple
+  fi
 }
 
 makeinstall_target() {
