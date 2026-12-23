@@ -77,11 +77,8 @@ pre_configure_host() {
   esac
 
   case "${TARGET_ARCH}" in
-    "aarch64")
-      LLVM_BUILD_TARGETS+="\;AArch64"
-      ;;
-    "arm")
-      LLVM_BUILD_TARGETS+="\;ARM"
+    "aarch64"|"arm")
+      LLVM_BUILD_TARGETS+="\;AArch64\;ARM"
       ;;
     "x86_64")
       LLVM_BUILD_TARGETS+="\;X86\;AMDGPU"

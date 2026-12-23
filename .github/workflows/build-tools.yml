@@ -1,0 +1,100 @@
+name: Build tools
+
+on:
+  workflow_call:
+    inputs:
+      PROJECT:
+        required: true
+        type: string
+      OWNER_LC:
+        required: true
+        type: string
+
+jobs:
+  build-tools:
+    runs-on: ubuntu-24.04
+    env:
+      JAVA_HOME: /usr
+      PROJECT: ${{ inputs.PROJECT }}
+      DISABLE_COLORS: yes
+      CCACHE_COMPILERCHECK: content
+      CCACHE_COMPRESS: 1
+      CCACHE_COMPRESSLEVEL: 6
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+    steps:
+      - name: Maximize build space
+        uses: justinthelaw/maximize-github-runner-space@v0.9.0
+        with:
+          skip-components: docker-engine
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Retrieve ccache
+        run: |
+          URL="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}/releases/download/ccache/ccache-shared-tools.tar"
+          curl -L --fail --silent --show-error "$URL" | tar -xvf - || echo "Cache archive not found, skipping."
+
+      - name: Build
+        uses: corrupt952/actions-retry-command@v1.0.7
+        with:
+          command: |
+            ./scripts/get_env > .env
+            set -e
+            { docker run --init --env-file .env --rm --user $(id -u):$(id -g) -v ${PWD}:${PWD} -w ${PWD} "ghcr.io/${{ inputs.OWNER_LC }}/rocknix-build:latest" \
+              bash -c "./scripts/build_tools --no-copy"; echo $? > docker_exit_code; } | tee output.log | grep -E  --color=never --line-buffered "^GET|^UNPACK|^BUILD|^INSTALL" || true
+            exit_code=$(<docker_exit_code)
+            exit $exit_code
+          max_attempts: 6
+          retry_interval: 10
+
+      - name: Archive output.logs (shared-tools)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: output.logs (shared-tools)
+          path: |
+            output.log
+            ./build.*-shared-tools/.threads/logs/
+
+      # Before the cache is trimmed, as that changes ccache.conf
+      - name: Compress directory
+        run: |
+          tar --zstd -cf shared-tools.tar.zst \
+          ./build.*-shared-tools/toolchain \
+          ./build.*-shared-tools/.stamps \
+          ./build.*-shared-tools/.ccache/ccache.conf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shared-tools
+          path: shared-tools.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Clean ccache
+        run: |
+          cd ./build.*-shared-tools
+          export CCACHE_DIR=${PWD}/.ccache
+          ./toolchain/bin/ccache -s -v
+          ./toolchain/bin/ccache -M 1G
+          ./toolchain/bin/ccache -c
+          ./toolchain/bin/ccache -s -v
+          ./toolchain/bin/ccache -z
+
+      - name: Tar ccache
+        run: |
+          tar -cf ccache-shared-tools.tar ./build.*-shared-tools/.ccache
+
+      - name: Save ccache
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ccache
+          files: ccache-shared-tools.tar
+          make_latest: true
+          prerelease: true
+          body: ccache
+          token: ${{ secrets.GH_PAT }}
+          repository: ${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}
+        continue-on-error: true

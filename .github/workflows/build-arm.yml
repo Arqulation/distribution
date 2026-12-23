@@ -44,6 +44,16 @@ jobs:
           URL="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}/releases/download/ccache/ccache-arm-${{ inputs.DEVICE }}.tar"
           curl -L --fail --silent --show-error "$URL" | tar -xvf - || echo "Cache archive not found, skipping."       
 
+      - name: Download shared-tools
+        uses: actions/download-artifact@v8
+        with:
+          name: shared-tools
+
+      - name: Extract artifact shared-tools
+        run: |
+          tar --zstd -xf shared-tools.tar.zst
+          rm shared-tools.tar.zst
+
       - name: build
         uses: corrupt952/actions-retry-command@v1.0.7
         with:

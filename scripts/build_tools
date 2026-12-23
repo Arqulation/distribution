@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2026-present ROCKNIX (https://github.com/ROCKNIX)
+
+###
+### Build the tools that are the same for every device once, and copy them into
+### the build root of the current device
+###
+
+set -e
+
+TOOLS="toolchain:host llvm:host qt6:host glslang:host spirv-tools:host heimdal:host"
+
+shared() {
+  env DEVICE= ARCH=aarch64 BUILD_SUFFIX=shared-tools AUTOREMOVE=yes "${@}"
+}
+
+# x86_64 has an llvm of its own
+if [ "${ARCH}" = "x86_64" ]; then
+  exit 0
+fi
+
+SHARED_BUILD="$(shared bash -c '. config/options ""; echo "${BUILD}"')"
+DEVICE_BUILD="$(bash -c '. config/options ""; echo "${BUILD}"')"
+
+# The new path has to fit into the space of the old one inside the binaries
+PADDING=$((${#SHARED_BUILD} - ${#DEVICE_BUILD}))
+if [ ${PADDING} -le 0 ]; then
+  exit 0
+fi
+
+# CI hands on build roots that got their tools on another machine
+if [ -f "${DEVICE_BUILD}/.stamps/shared-tools" ] && [ ! -d "${SHARED_BUILD}/.stamps" ]; then
+  exit 0
+fi
+
+mkdir -p "${SHARED_BUILD}"
+exec 9>"${SHARED_BUILD}/.lock"
+if ! flock --nonblock 9; then
+  echo "Waiting for another build to finish the shared tools"
+  flock 9
+fi
+
+shared ./scripts/build_mt ${TOOLS} 9>&-
+
+if [ "${1}" = "--no-copy" ]; then
+  exit 0
+fi
+
+. config/options ""
+
+SHARED_STAMP="$(cat "${SHARED_BUILD}"/.stamps/*/build_host | sha256sum)"
+if [ "${SHARED_STAMP}" = "$(cat "${STAMPS}/shared-tools" 2>/dev/null)" ]; then
+  exit 0
+fi
+
+echo "Copying the shared tools to ${BUILD}"
+mkdir -p "${STAMPS}"
+
+set -o pipefail
+tar -C "${SHARED_BUILD}" -c --exclude="toolchain/etc/cmake-*.conf" \
+    --transform="s|${SHARED_BUILD}|${BUILD}|;s|aarch64-rocknix-linux-gnu|${TARGET_NAME}|" toolchain |
+  tar -C "${BUILD}" -x
+
+grep -rlIZ --exclude="*.m4f" "${SHARED_BUILD}" "${TOOLCHAIN}" | xargs -0r sed -i "s|${SHARED_BUILD}|${BUILD}|g"
+grep -rlZ "${SHARED_BUILD}" "${TOOLCHAIN}" | xargs -0r sed -i "s|${SHARED_BUILD}|${BUILD}$(printf "%${PADDING}s" | tr " " /)|g"
+
+if [ -f "${SHARED_BUILD}/.ccache/ccache.conf" ]; then
+  install -D -m 644 "${SHARED_BUILD}/.ccache/ccache.conf" "${BUILD}/.ccache/ccache.conf"
+fi
+
+(cd "${SHARED_BUILD}" && cp --parents .stamps/*/build_host "${BUILD}")
+echo "${SHARED_STAMP}" >"${STAMPS}/shared-tools"
