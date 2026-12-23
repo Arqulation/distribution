@@ -191,12 +191,25 @@ jobs:
     with:
       OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
 
+  build-tools:
+    if: github.event_name != 'schedule' || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
+    name: Tools
+    needs:
+      - set-envs
+      - build-docker
+    uses: ./.github/workflows/build-tools.yml
+    secrets: inherit
+    with:
+      PROJECT: ROCKNIX
+      OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
+
   build-devices:
     if: (github.event_name != 'schedule') || (github.repository == 'ROCKNIX/distribution' && github.ref_name == 'next')
     name: Build Devices
     needs:
       - set-envs
       - build-docker
+      - build-tools
     strategy:
       fail-fast: false
       matrix:
@@ -212,7 +225,7 @@ jobs:
 
   rerun-failed-jobs:
     if: always() && !cancelled() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && fromJSON(github.run_attempt) < 3 && github.ref_name == 'next' && (github.event_name != 'schedule' || github.repository == 'ROCKNIX/distribution')
-    needs: build-devices
+    needs: [build-tools, build-devices]
     runs-on: ubuntu-24.04
     steps:
       - env:
@@ -223,7 +236,7 @@ jobs:
   release-nightly:
      if: ${{ always() && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.repository_owner == 'ROCKNIX' && needs.set-envs.outputs.NIGHTLY == 'yes' && github.event_name != 'pull_request' }}
      name: Release nightly
-     needs: build-devices
+     needs: [build-tools, build-devices]
      runs-on: ubuntu-24.04
      steps:
      - name: debug needs
@@ -304,7 +317,7 @@ jobs:
   release-official:
     if: ${{ always() && !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && github.repository_owner == 'ROCKNIX' && needs.set-envs.outputs.OFFICIAL == 'yes' }}
     name: Release official
-    needs: build-devices
+    needs: [build-tools, build-devices]
     runs-on: ubuntu-24.04
     steps:
       - name: Maximize build space
