@@ -38,13 +38,10 @@ else
   PKG_CMAKE_OPTS_TARGET+=" -DBUILD_qtwayland=OFF"
 fi
 
-# Vulkan support
-if [ "${VULKAN_SUPPORT}" = "yes" ]; then
-  PKG_DEPENDS_TARGET+=" ${VULKAN}"
-  PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=ON"
-else
-  PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=OFF"
-fi
+# Vulkan support, also for devices without a driver: Qt only loads it when an
+# application asks for it, and KWin has to match the Qt it was built with
+PKG_DEPENDS_TARGET+=" vulkan-loader"
+PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=ON"
 
 
 pre_configure_host() {
