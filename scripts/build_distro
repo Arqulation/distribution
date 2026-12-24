@@ -16,7 +16,10 @@ if [ -z "${ARCH}" ]; then
 fi
 
 BUILD="$(bash -c '. config/options ""; echo "${BUILD}"')"
-OWN_BUILD="$(dirname "${BUILD}")/build.${DISTRO:-ROCKNIX}-${DEVICE}.${ARCH}"
+OWN_BUILD="$(bash -c '
+  . config/options ""
+  echo "${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-${DEVICE:-${PROJECT}}.${TARGET_ARCH}${BUILD_SUFFIX:+-${BUILD_SUFFIX}}"
+')"
 
 # A device that builds in the root of another one keeps a link to it
 if [ -L "${OWN_BUILD}" ]; then
