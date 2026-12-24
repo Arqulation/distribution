@@ -1,0 +1,96 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026-present ROCKNIX (https://github.com/ROCKNIX)
+
+# Lists the packages that differ between devices with the same build root, so
+# that each device has to build them again, and what makes them differ
+
+# Print the stamp or the settings of each package
+worker() {
+  local mode="${1}" package
+
+  . config/options ""
+  for package in "${@:2}"; do
+    (
+      exit() { :; }
+      source_package "${package}" &>/dev/null
+      if [ "${mode}" = "stamps" ]; then
+        echo "${package} $(calculate_stamp "${package#*:}")"
+      else
+        package_settings "${package#*:}" | sed "s|^|${DEVICE} ${package} |"
+      fi
+    )
+  done
+}
+
+if [ "${1}" = "--worker" ]; then
+  worker "${@:2}"
+  exit 0
+fi
+
+set -e -o pipefail
+
+export PROJECT=ROCKNIX DEVICE ARCH
+export BUILD_DIR="$(mktemp -d)"
+trap 'rm -rf "${BUILD_DIR}"' EXIT
+
+run_workers() {
+  xargs --no-run-if-empty --max-args=32 --max-procs="$(nproc)" "${0}" --worker "${1}"
+}
+
+# "<package> <setting>" for every setting that not all devices agree on
+differing_settings() {
+  awk '{
+    key = $2 SUBSEP substr($0, length($1 $2) + 3)
+    if (!seen[$1, $2]++) devices[$2]++
+    count[key]++
+  }
+  END {
+    for (key in count) {
+      split(key, part, SUBSEP)
+      if (count[key] < devices[part[1]]) {
+        sub(/=.*/, "", part[2])
+        print part[1], part[2]
+      }
+    }
+  }' | sort -u
+}
+
+declare -A DEVICES
+for options in projects/${PROJECT}/devices/*/options; do
+  DEVICE="$(basename "${options%/options}")"
+  root="$(grep -oP 'DEVICE_ROOT:-\K\w+' "${options}" || echo "${DEVICE}")"
+  DEVICES[${root}]+=" ${DEVICE}"
+done
+
+for root in $(printf '%s\n' "${!DEVICES[@]}" | sort); do
+  [ "$(wc -w <<<"${DEVICES[${root}]}")" -gt 1 ] || continue
+
+  for ARCH in aarch64 arm; do
+    out="${BUILD_DIR}/${root}.${ARCH}"
+    mkdir "${out}"
+
+    for DEVICE in ${DEVICES[${root}]}; do
+      if [ "${ARCH}" = "arm" ] && \
+         [ "$(ARCH=aarch64 bash -c '. config/options ""; echo "${ENABLE_32BIT}"')" != "true" ]; then
+        continue
+      fi
+      [ "${ARCH}" = "arm" ] && target="arm" || target="image"
+      scripts/pkgjson | scripts/genbuildplan.py --hide-wants --build "${target}" 2>/dev/null | \
+        awk '{print $2 ~ /:/ ? $2 : $2 ":target"}' | run_workers stamps >"${out}/${DEVICE}"
+    done
+
+    # A package with more than one stamp differs
+    find "${out}" -type f -exec cat {} + | sort -u | cut -d' ' -f1 | uniq -d >"${out}.differ"
+
+    for DEVICE in $(ls "${out}"); do
+      awk 'NR == FNR {differ[$1]; next} $1 in differ {print $1}' \
+        "${out}.differ" "${out}/${DEVICE}" | run_workers settings
+    done | differing_settings >"${out}.settings"
+
+    while read -r package; do
+      settings="$(awk -v package="${package}" '$1 == package {printf " %s", $2}' "${out}.settings")"
+      echo "${root}.${ARCH} ${package}:${settings:- files}"
+    done <"${out}.differ"
+  done
+done

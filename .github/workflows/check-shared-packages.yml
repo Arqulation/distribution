@@ -1,0 +1,40 @@
+name: Check shared packages
+
+on:
+  pull_request:
+    branches: [next]
+    paths:
+      - 'config/**'
+      - 'distributions/**'
+      - 'projects/ROCKNIX/**'
+      - 'scripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  check-shared-packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: List the packages that differ between devices
+        run: |
+          list() {
+            docker run --init --rm --user $(id -u):$(id -g) -v ${PWD}:${PWD} -w ${PWD} \
+              "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rocknix-build:latest" ./scripts/check_shared
+          }
+          list >"${RUNNER_TEMP}/after"
+          git checkout --quiet HEAD^1
+          list >"${RUNNER_TEMP}/before"
+
+      - name: Warn about new ones
+        run: |
+          while read -r root package settings; do
+            if ! grep -q "^${root} ${package} " "${RUNNER_TEMP}/before"; then
+              echo "::warning title=Not shared any more::${root} builds ${package%:} for each device, because of ${settings}"
+            fi
+          done <"${RUNNER_TEMP}/after"
