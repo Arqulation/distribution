@@ -21,6 +21,10 @@
     PARTITION_TABLE="msdos"
     HW_CPU="Amlogic S922X"
 
+  # Build in the root of a device with the same CPU options, so that only the
+  # packages that turn out different are built again
+    DEVICE_ROOT="${DEVICE_ROOT:-RK3576}"
+
   # Kernel target
     KERNEL_TARGET="Image"
 

@@ -11,9 +11,9 @@
     HW_CPU="Snapdragon 8 Elite"
     ENABLE_32BIT="no"
 
-  # Build in the root of a device with the same CPU and graphics options, so
-  # that only the packages that turn out different are built again
-    DEVICE_ROOT="${DEVICE_ROOT:-SM8650}"
+  # Build in the root of a device with the same CPU options, so that only the
+  # packages that turn out different are built again
+    DEVICE_ROOT="${DEVICE_ROOT:-SM8250}"
 
   # Kernel target
     KERNEL_TARGET="Image"
