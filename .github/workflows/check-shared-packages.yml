@@ -28,7 +28,9 @@ jobs:
               "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rocknix-build:latest" ./scripts/check_shared
           }
           list >"${RUNNER_TEMP}/after"
+          cp scripts/check_shared "${RUNNER_TEMP}"
           git checkout --quiet HEAD^1
+          cp "${RUNNER_TEMP}/check_shared" scripts
           list >"${RUNNER_TEMP}/before"
 
       - name: Warn about new ones
