@@ -49,9 +49,13 @@ PKG_MESON_OPTS_TARGET="-Dc_link_args=-lgcc \
                        -Dmicrosoft-clc=disabled"
 
 if listcontains "${GRAPHIC_DRIVERS}" "panfrost"; then
-  # These options require that we have built mesa host as specified above
+  # These options require that we have built mesa host as specified above,
+  # which also builds spirv-tools for the target
   PKG_MESON_OPTS_TARGET+=" -Dmesa-clc=system \
-                           -Dprecomp-compiler=system"
+                           -Dprecomp-compiler=system \
+                           -Dspirv-tools=enabled"
+else
+  PKG_MESON_OPTS_TARGET+=" -Dspirv-tools=disabled"
 fi
 
 if [ "${DISPLAYSERVER}" = "x11" ]; then
@@ -101,6 +105,12 @@ if [ "${VULKAN_SUPPORT}" = "yes" ]; then
 else
   PKG_MESON_OPTS_TARGET+=" -Dvulkan-drivers="
 fi
+
+post_unpack() {
+  # There is no option for this library, and current images don't use it,
+  # because it is built after Mesa
+  sed -e "s/dependency('xcb-keysyms'/dependency(''/" -i "${PKG_BUILD}/meson.build"
+}
 
 post_makeinstall_target() {
   if [ "${VULKAN_SUPPORT}" = "yes" ] && listcontains "${VULKAN_DRIVERS_MESA}" "freedreno"; then

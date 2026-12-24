@@ -28,6 +28,9 @@ fi
 
 PKG_CMAKE_OPTS_TARGET+=" -DUSE_OPENMP=ON"
 
+# Flycast's own copy of SDL uses these only if they happen to be built first
+PKG_CMAKE_OPTS_TARGET+=" -DSDL_SNDIO=OFF -DSDL_LIBSAMPLERATE=OFF"
+
 post_unpack() {
   sed -i 's/\-O[23]/-Ofast/' ${PKG_BUILD}/CMakeLists.txt
 }

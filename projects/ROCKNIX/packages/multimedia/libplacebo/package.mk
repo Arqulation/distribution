@@ -16,6 +16,8 @@ else
   PKG_MESON_OPTS_TARGET+=" -Dvulkan=disabled -Dglslang=disabled"
 fi
 
+PKG_MESON_OPTS_TARGET+=" -Dshaderc=disabled"
+
 pre_configure_target() {
   if [ "${VULKAN_SUPPORT}" = "yes" ]; then
     # meson does not automatically link libglslang

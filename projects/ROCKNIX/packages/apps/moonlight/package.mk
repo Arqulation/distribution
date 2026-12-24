@@ -48,6 +48,8 @@ fi
 if [[ "${DEVICE}" == RK3588* ]]
 then
   PKG_DEPENDS_TARGET+=" rkmpp"
+else
+  PKG_CMAKE_OPTS_TARGET+=" -DCMAKE_DISABLE_FIND_PACKAGE_Rockchip=ON"
 fi
 
 if [ ! "${OPENGL}" = "no" ]; then

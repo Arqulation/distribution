@@ -11,4 +11,7 @@ pre_configure_target() {
                          -Ddbus_daemon=/usr/bin/dbus-daemon"
 
   TARGET_LDFLAGS="${TARGET_LDFLAGS} -lXi -lXext"
+
+  # There is no option for this one, and only devices with gamescope have it
+  sed -e "s/dependency('xres'/dependency(''/" -i "${PKG_BUILD}/meson.build"
 }
