@@ -41,6 +41,7 @@ pre_configure_target() {
                   -DUSE_DISCORD_RICH_PRESENCE=OFF \
                   -DUSE_VITA3K_UPDATE=OFF \
                   -DUSE_LTO=NEVER \
+                  -DSDL_ROCKCHIP=OFF \
                   ${CMAKE_EXTRA_OPTS}"
 }
 
