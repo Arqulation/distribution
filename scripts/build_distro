@@ -31,11 +31,30 @@ if [ "${OWN_BUILD}" != "${BUILD}" ]; then
 fi
 
 # Devices that share a build root have to take turns
+take_turns() {
+  if ! flock --nonblock "${1}"; then
+    echo "Waiting for another build to finish in ${2}"
+    flock "${1}"
+  fi
+}
+
 mkdir -p "${BUILD}"
 exec 8>"${BUILD}/.lock"
-if ! flock --nonblock 8; then
-  echo "Waiting for another build to finish in ${BUILD}"
-  flock 8
+take_turns 8 "${BUILD}"
+
+# The image takes its 32-bit files from the arm root, where another device may
+# have been the last one to build
+if [ "${ARCH}" = "aarch64" ] && \
+   [ "$(bash -c '. config/options ""; [ "${BASE_ONLY}" = "true" ] || echo "${ENABLE_32BIT}"')" = "true" ]; then
+  ARM_BUILD="$(ARCH=arm bash -c '. config/options ""; echo "${BUILD}"')"
+  mkdir -p "${ARM_BUILD}"
+  exec 7>"${ARM_BUILD}/.lock"
+  take_turns 7 "${ARM_BUILD}"
+  while [ "$(cat "${ARM_BUILD}/image/device" 2>/dev/null)" != "${DEVICE}" ]; do
+    flock --unlock 7
+    ARCH=arm "${0}"
+    take_turns 7 "${ARM_BUILD}"
+  done
 fi
 
 scripts/build_tools
@@ -72,6 +91,7 @@ case "${ARCH}" in
     export PKG_BUILD_PERF=no
     scripts/build_compat arm
     scripts/install arm
+    echo "${DEVICE}" >"${BUILD}/image/device"
     ;;
   *)
     make image
