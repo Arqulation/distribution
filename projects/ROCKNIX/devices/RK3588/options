@@ -7,7 +7,7 @@
     case ${TARGET_ARCH} in
       aarch64)
         TARGET_CPU="cortex-a76.cortex-a55"
-        TARGET_CPU_FLAGS="+crc+crypto+rcpc+dotprod"
+        TARGET_CPU_FLAGS="+crc+crypto+fp+simd+rcpc"
         ;;
       arm)
         TARGET_KERNEL_ARCH="arm64"

@@ -6,14 +6,14 @@
   # generated code.
     case ${TARGET_ARCH} in
       aarch64)
-        TARGET_CPU="cortex-x3"
-        TARGET_CPU_FLAGS="+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
+        TARGET_CPU="cortex-a76.cortex-a55"
+        TARGET_CPU_FLAGS="+crc+crypto+fp+simd+rcpc"
         ;;
       arm)
         TARGET_KERNEL_ARCH="arm64"
         TARGET_FLOAT="hard"
-        TARGET_CPU="cortex-a710"
-        TARGET_CPU_FLAGS="+fp16+crypto+i8mm+bf16"
+        TARGET_CPU="cortex-a76.cortex-a55"
+        TARGET_CPU_FLAGS="+crc"
         TARGET_FPU="crypto-neon-fp-armv8"
         ;;
     esac

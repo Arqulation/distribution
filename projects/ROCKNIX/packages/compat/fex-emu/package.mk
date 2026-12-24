@@ -81,7 +81,7 @@ make_target() {
   cd "${PKG_BUILD}/.${TARGET_NAME}"
 
   case ${TARGET_CPU} in
-    cortex-x3|cortex-x4)
+    cortex-a76.cortex-a55|cortex-x3|cortex-x4)
       TUNE_CPU="cortex-a78"
       ;;
     *)
