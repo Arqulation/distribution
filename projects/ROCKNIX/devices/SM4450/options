@@ -21,6 +21,10 @@
     PARTITION_TABLE="gpt"
     HW_CPU="Snapdragon G1 Gen 2"
 
+  # Build in the root of a device with the same CPU and graphics options, so
+  # that only the packages that turn out different are built again
+    DEVICE_ROOT="${DEVICE_ROOT:-SM8250}"
+
   # Kernel target
     KERNEL_TARGET="Image"
 
