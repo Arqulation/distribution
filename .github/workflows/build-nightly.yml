@@ -185,11 +185,14 @@ jobs:
             MATRIX="[$SELECTED_MATRIX]"
           fi
 
-          # Build every root once, and an image for each device that uses it
+          # Build every root once, and an image for each device that uses it.
+          # The 32-bit packages are only needed if one of these devices has them.
           MATRIX=$(jq -r '.[].device' <<< "$MATRIX" | while read -r D; do
-            ROOT=$(grep -oP 'DEVICE_ROOT:-\K\w+' "projects/ROCKNIX/devices/$D/options" || echo "$D")
-            echo "$ROOT $D"
-          done | jq -Rnc '[inputs / " "] | group_by(.[0]) | map({device: .[0][0], project: "ROCKNIX", images: map(.[1])})')
+            OPTIONS="projects/ROCKNIX/devices/$D/options"
+            ROOT=$(grep -oP 'DEVICE_ROOT:-\K\w+' "$OPTIONS" || echo "$D")
+            grep -qE 'ENABLE_32BIT="(no|false)"' "$OPTIONS" && ARM=no || ARM=yes
+            echo "$ROOT $D $ARM"
+          done | jq -Rnc '[inputs / " "] | group_by(.[0]) | map({device: .[0][0], project: "ROCKNIX", images: map(.[1]), arm: any(.[2] == "yes")})')
 
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
@@ -230,6 +233,7 @@ jobs:
       PROJECT: ${{ matrix.project }}
       DEVICE: ${{ matrix.device }}
       IMAGES: ${{ toJSON(matrix.images) }}
+      ARM: ${{ matrix.arm }}
       OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
       NIGHTLY: ${{ needs.set-envs.outputs.NIGHTLY }}
       OFFICIAL: ${{ needs.set-envs.outputs.OFFICIAL }}

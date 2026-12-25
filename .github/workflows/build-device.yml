@@ -15,6 +15,10 @@ on:
         description: "The devices to make an image for, as a JSON list"
         type: string
         required: true
+      ARM:
+        description: "Build the 32-bit packages"
+        type: boolean
+        required: true
       OWNER_LC:
         description: "repo owner name"
         type: string
@@ -30,6 +34,7 @@ on:
 
 jobs:
   build-arm:
+    if: ${{ inputs.ARM }}
     uses: ./.github/workflows/build-arm.yml
     secrets: inherit
     with:
