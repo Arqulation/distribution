@@ -31,6 +31,8 @@ pre_configure_target() {
       echo "WARNING: ${key} not declared, will not build support."
     else
       echo "USING: ${key} = ${!key}"
+      # CI publishes its compile caches, so keep the keys out of them
+      export CCACHE_DISABLE=1
     fi
   done
 

@@ -96,6 +96,13 @@ jobs:
       - name: Clean up compressed emu-standalone file
         run: rm build.emu-standalone.tar*
 
+      # this job compiles the packages that the device doesn't share
+      - name: Retrieve ccache
+        run: |
+          URL="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}/releases/download/ccache/ccache-aarch64-${{ inputs.DEVICE }}-image.tar"
+          curl -L --fail --silent --show-error "$URL" | tar -xf - || echo "Cache archive not found, skipping."
+          touch ccache-retrieved
+
       # clean to rebuild emulationstation with credentials
       - name: Clean emulationstation
         run: |
@@ -141,3 +148,21 @@ jobs:
             target/ROCKNIX-*.tar.sha256
           compression-level: 0
           if-no-files-found: error
+
+      # ccache updates the time stamp of each file it uses, so this keeps only what the build needed
+      - name: Tar ccache
+        run: |
+          find ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.*/.ccache -type f -newer ccache-retrieved -print0 | \
+            tar --null --files-from=- -cf ccache-aarch64-${{ inputs.DEVICE }}-image.tar
+
+      - name: Save ccache
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ccache
+          files: ccache-aarch64-${{ inputs.DEVICE }}-image.tar
+          make_latest: true
+          prerelease: true
+          body: ccache
+          token: ${{ secrets.GH_PAT }}
+          repository: ${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}
+        continue-on-error: true
