@@ -24,15 +24,11 @@ pre_configure_host() {
 pre_configure_target() {
   PKG_CMAKE_OPTS_TARGET="-DCMAKE_BUILD_TYPE=Release \
                          -DFORCE_CROSSCOMPILE=ON \
-                         -DIMPORT_EXECUTABLES=${PKG_BUILD}/.${HOST_NAME}/ImportExecutables.cmake \
+                         -DIMPORT_EXECUTABLES=${TOOLCHAIN}/lib/gzdoom-sa/ImportExecutables.cmake \
                          -DZMUSIC_LIBRARIES=${SYSROOT_PREFIX}/usr/lib/libzmusic.so \
                          -DZMUSIC_INCLUDE_DIR=${SYSROOT_PREFIX}/usr/include \
-                         -DNO_GTK=ON"
-
-  ### Enable GLES on devices that don't support OpenGL.
-  if [ ! "${OPENGL_SUPPORT}" = "yes" ] || [ ${PREFER_GLES} = "yes" ]; then
-    PKG_CMAKE_OPTS_TARGET+=" -DHAVE_GLES2=ON"
-  fi
+                         -DNO_GTK=ON \
+                         -DHAVE_GLES2=ON"
 
   ### Enable vulkan support on devices that have it available.
   if [ "${VULKAN_SUPPORT}" = "yes" ]; then
@@ -43,7 +39,13 @@ pre_configure_target() {
 }
 
 makeinstall_host() {
-  :
+  # The target build runs these tools. Keep them in the toolchain, because the
+  # build folder may be gone when a device needs its own target build.
+  local tools="${TOOLCHAIN}/lib/gzdoom-sa"
+  mkdir -p ${tools}
+    cp -a tools/lemon/lemon tools/lemon/lempar.c ${tools}
+    cp -a tools/re2c/re2c tools/zipdir/zipdir ${tools}
+    sed -E "s#\"[^\"]*/(lemon|re2c|zipdir)\"#\"${tools}/\1\"#" ImportExecutables.cmake > ${tools}/ImportExecutables.cmake
 }
 
 makeinstall_target() {
