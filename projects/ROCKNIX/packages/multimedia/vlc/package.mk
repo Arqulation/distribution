@@ -61,6 +61,8 @@ pre_configure_target() {
             --disable-vcd \
             --disable-libcddb \
             --disable-dvbpsi \
+            --disable-gst-decode \
+            --disable-vpx \
             --disable-screen \
             --disable-ogg \
             --disable-shout\
