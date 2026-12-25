@@ -1141,6 +1141,7 @@ package_settings() {
   if [ "${1}" != "host" ]; then
     names+=" TARGET_CFLAGS TARGET_CXXFLAGS TARGET_LDFLAGS LTO_SUPPORT GOLD_SUPPORT HARDENING_SUPPORT"
   fi
+  [ "${PKG_IS_KERNEL_PKG}" = "yes" ] && names+=" KERNEL_CFLAGS"
 
   for var in ${!PKG_*} ${names}; do
     case ${var} in
@@ -1572,6 +1573,7 @@ kernel_make() {
       HOSTLDFLAGS="$HOST_LDFLAGS" \
       HOSTCXXFLAGS="$HOST_CXXFLAGS" \
       DEPMOD="$TOOLCHAIN/bin/depmod" \
+      ${KERNEL_CFLAGS:+KCFLAGS="${KERNEL_CFLAGS}"} \
       "$@"
   )
 }

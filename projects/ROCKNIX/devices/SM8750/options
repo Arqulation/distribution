@@ -18,6 +18,9 @@
   # Kernel target
     KERNEL_TARGET="Image"
 
+  # Compiler flags for the kernel, which no other device shares
+    KERNEL_CFLAGS="-march=armv9.2-a+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
+
   # Additional kernel make parameters (for example to specify the u-boot loadaddress)
     KERNEL_MAKE_EXTRACMD=" $(get_kernel_make_extracmd)"
 
