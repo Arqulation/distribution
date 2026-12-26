@@ -7,7 +7,7 @@ PKG_SHA256="4ce274d207bd7b404b8b07ed669b4ebac81849b23636e455b23150dee1e3595e"
 PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="https://gstreamer.freedesktop.org/modules/gst-plugins-good.html"
 PKG_URL="https://gstreamer.freedesktop.org/src/gst-plugins-good/${PKG_NAME}-${PKG_VERSION}.tar.xz"
-PKG_DEPENDS_TARGET="toolchain gstreamer gst-plugins-base"
+PKG_DEPENDS_TARGET="toolchain gstreamer gst-plugins-base bzip2 cairo gtk3 libXtst libjpeg-turbo libogg libpng mpg123 nettle pulseaudio speex wavpack"
 PKG_LONGDESC="Good GStreamer plugins and helper libraries"
 
 PKG_MESON_OPTS_TARGET="-Dgdk-pixbuf=disabled \

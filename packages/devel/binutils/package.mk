@@ -34,6 +34,7 @@ PKG_CONFIGURE_OPTS_TARGET="--target=${TARGET_NAME} \
                          --with-sysroot=${SYSROOT_PREFIX} \
                          --with-lib-path=${SYSROOT_PREFIX}/lib:${SYSROOT_PREFIX}/usr/lib \
                          --with-system-zlib \
+                         --without-zstd \
                          --without-ppl \
                          --without-cloog \
                          --enable-static \

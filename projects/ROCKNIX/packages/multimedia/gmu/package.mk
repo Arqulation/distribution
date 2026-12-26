@@ -6,7 +6,7 @@ PKG_VERSION="3aed18be8a50873ccfb31d2b135b0d22442ded59"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/jhe2/gmu"
 PKG_URL="${PKG_SITE}.git"
-PKG_DEPENDS_TARGET="toolchain SDL2 opus mpg123 libvorbis flac speex"
+PKG_DEPENDS_TARGET="toolchain SDL2 SDL2_image opus opusfile mpg123 libvorbis flac speex sqlite"
 PKG_LONGDESC="The Gmu Music Player"
 PKG_TOOLCHAIN="configure"
 

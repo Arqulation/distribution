@@ -9,7 +9,7 @@ PKG_LICENSE="LGPL-2.1-or-later"
 PKG_SITE="https://gnutls.org"
 PKG_URL="https://www.gnupg.org/ftp/gcrypt/gnutls/v${PKG_VERSION:0:3}/${PKG_NAME}-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_HOST="autotools:host libidn2:host nettle:host zlib:host"
-PKG_DEPENDS_TARGET="autotools:host gcc:host libidn2 nettle zlib"
+PKG_DEPENDS_TARGET="autotools:host gcc:host libidn2 nettle zlib zstd"
 PKG_LONGDESC="A library which provides a secure layer over a reliable transport layer."
 
 PKG_CONFIGURE_OPTS_COMMON="--disable-doc \
