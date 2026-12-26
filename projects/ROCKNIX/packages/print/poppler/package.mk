@@ -18,6 +18,7 @@ pre_configure_target() {
                          -DENABLE_LIBOPENJPEG=none \
                          -DENABLE_GLIB=ON \
                          -DENABLE_QT5=off \
+                         -DENABLE_QT6=off \
                          -DENABLE_CPP=off"
 
   # Disable "gobject-introspection"

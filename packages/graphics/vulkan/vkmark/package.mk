@@ -13,8 +13,8 @@ PKG_BUILD_FLAGS="-parallel +speed"
 
 case ${DISPLAYSERVER} in
   wl)
-    PKG_DEPENDS_TARGET+=" wayland wayland-protocols"
-    PKG_MESON_OPTS_TARGET="-Dwayland=true"
+    PKG_DEPENDS_TARGET+=" wayland wayland-protocols libdrm mesa"
+    PKG_MESON_OPTS_TARGET="-Dwayland=true -Dkms=true -Dxcb=false"
     ;;
   x11)
     PKG_DEPENDS_TARGET+=" libxcb xcb-util-wm"

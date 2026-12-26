@@ -1,0 +1,17 @@
+Always install spit as a Python script
+
+gettext compiles spit when it finds json-c and curl, and installs the Python
+script when it does not. Neither is a dependency, so the build order decided
+which of the two an image got. It has always been the script.
+
+--- a/gettext-tools/configure
++++ b/gettext-tools/configure
+@@ -123843,7 +123843,7 @@
+ 
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for the libjson-c library" >&5
+ printf %s "checking for the libjson-c library... " >&6; }
+-LIBJSON_C=?
++LIBJSON_C=
+ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+ /* end confdefs.h.  */
+ #include <json-c/json_c_version.h>

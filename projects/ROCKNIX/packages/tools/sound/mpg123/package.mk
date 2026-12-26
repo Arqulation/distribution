@@ -8,7 +8,6 @@ PKG_BUILD_FLAGS="+pic"
 
 if [ "${PIPEWIRE}" = yes ]; then
   PKG_DEPENDS_TARGET="${PKG_DEPENDS_TARGET} pipewire"
-  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET} --with-default-audio=pulse --with-audio=pulse"
 fi
 
-unset PKG_CONFIGURE_OPTS_TARGET
+PKG_CONFIGURE_OPTS_TARGET="--with-audio=pulse,alsa,oss,sdl,openal"

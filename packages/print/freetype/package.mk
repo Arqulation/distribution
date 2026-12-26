@@ -9,14 +9,17 @@ PKG_LICENSE="FTL OR GPL-2.0-or-later"
 PKG_SITE="https://freetype.org"
 PKG_URL="https://download.savannah.gnu.org/releases/freetype/freetype-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_HOST="toolchain:host"
-PKG_DEPENDS_TARGET="toolchain zlib libpng"
+PKG_DEPENDS_TARGET="toolchain bzip2 zlib libpng"
 PKG_LONGDESC="The FreeType engine is a free and portable TrueType font rendering engine."
 PKG_TOOLCHAIN="configure"
 
 # package specific configure options
 PKG_CONFIGURE_OPTS_TARGET="LIBPNG_CFLAGS=-I${SYSROOT_PREFIX}/usr/include \
                            LIBPNG_LDFLAGS=-L${SYSROOT_PREFIX}/usr/lib \
-                           --with-zlib"
+                           --with-zlib \
+                           --with-bzip2 \
+                           --with-harfbuzz=dynamic \
+                           --without-brotli"
 
 pre_configure_target() {
   # unset LIBTOOL because freetype uses its own

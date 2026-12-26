@@ -4,4 +4,5 @@
 . ${ROOT}/packages/audio/openal-soft/package.mk
 
 PKG_DEPENDS_TARGET+=" dbus"
-PKG_CMAKE_OPTS_TARGET+=" -DALSOFT_BACKEND_PIPEWIRE=off"
+PKG_CMAKE_OPTS_TARGET+=" -DALSOFT_BACKEND_PIPEWIRE=off \
+                         -DALSOFT_BACKEND_PORTAUDIO=off"
