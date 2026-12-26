@@ -22,7 +22,7 @@ pre_make_target() {
   # Base our config on Quartz64, it has no custom device code running at boot.
   PKG_UBOOT_CONFIG="quartz64-a-rk3566_defconfig"
   PKG_MINILOADER="spl/u-boot-spl.bin"
-  PKG_BL31="$(get_build_dir atf)/build/${ATF_PLATFORM}/release/bl31/bl31.elf"
+  PKG_BL31="${SYSROOT_PREFIX}/usr/share/atf/bl31.elf"
   PKG_DDR_BIN="$(get_build_dir rkbin)/bin/rk35/rk3568_ddr_1560MHz_v1.26.bin"
 }
 
@@ -37,5 +37,6 @@ make_target() {
 }
 
 makeinstall_target() {
-  : # nothing
+  mkdir -p ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
+  cp -a uboot.bin ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
 }
