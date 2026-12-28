@@ -11,8 +11,9 @@ PKG_TOOLCHAIN="manual"
 
 case ${TARGET_ARCH} in
   x86_64)
+    PKG_VERSION="0.1-13381"
     PKG_URL="${PKG_SITE}/releases/download/latest/DuckStation-x64.AppImage"
-    PKG_SHA256="c1366ee5933d80a9df7ec337bf023da6ebaf92518b65df8a76c0dcc177b17a82"
+    PKG_SHA256="c9907a1461f53128ac6e13d81253fd9c2a4b1996b7905d4583d375b2ac258afa"
     ;;
   aarch64)
     PKG_URL="${PKG_SITE}/releases/download/latest/DuckStation-arm64.AppImage"
