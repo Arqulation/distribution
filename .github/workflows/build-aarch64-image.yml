@@ -34,6 +34,7 @@ jobs:
       DEVICE: ${{ inputs.DEVICE }}
       ARCH: aarch64
       CACHE_KEY: ccache-aarch64-${{ inputs.DEVICE }}-image-${{ github.sha }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
       DISABLE_COLORS: yes
       CCACHE_COMPILERCHECK: content
       CCACHE_COMPRESS: 1
@@ -52,6 +53,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - name: Retrieve ccache
+        run: |
+          URL="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}/releases/download/ccache/ccache-aarch64-${{ inputs.DEVICE }}-image.tar"
+          curl -L --fail --silent --show-error "$URL" | tar -xvf - || echo "Cache archive not found, skipping."
 
       - name: Download arm (${{ inputs.DEVICE_ROOT }})
         if: ${{ inputs.DEVICE != 'SM8650' && inputs.DEVICE != 'SM7675' && inputs.DEVICE != 'Q7790' && inputs.DEVICE != 'SM8750' }}
@@ -139,3 +145,27 @@ jobs:
             target/ROCKNIX-*.tar.sha256
           compression-level: 0
           if-no-files-found: error
+
+      - name: Clean ccache
+        run: |
+          ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/toolchain/bin/ccache -s -v
+          ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/toolchain/bin/ccache -M 2G
+          ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/toolchain/bin/ccache -c
+          ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/toolchain/bin/ccache -s -v
+          ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/toolchain/bin/ccache -z
+
+      - name: Tar ccache
+        run: |
+          tar --remove-files -cf ccache-aarch64-${{ inputs.DEVICE }}-image.tar ./.ccache
+
+      - name: Save ccache
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ccache
+          files: ccache-aarch64-${{ inputs.DEVICE }}-image.tar
+          make_latest: true
+          prerelease: true
+          body: ccache
+          token: ${{ secrets.GH_PAT }}
+          repository: ${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}
+        continue-on-error: true
