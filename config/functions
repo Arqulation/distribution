@@ -1106,6 +1106,48 @@ get_global_pkg_directory() {
   done
 }
 
+# Print what decides how a package is built besides its files: its variables and
+# everything else that its build steps read, for all targets or only for ${1}
+package_settings() {
+  local targets="${1:-target|host|init|bootstrap}" fn file fns flags var dir
+
+  while read -r fn _ file; do
+    [[ ${file} = */package.mk ]] || continue
+    [[ ${fn} =~ ^(pre_|post_)?install$|addon ]] && continue
+    [[ ${fn} =~ _(target|host|init|bootstrap)$ && ! ${fn} =~ _(${targets})$ ]] && continue
+    fns+=" ${fn}"
+  done < <(shopt -s extdebug; declare -F $(compgen -A function))
+
+  # what is built for the device uses these without naming them
+  [ "${1}" = "host" ] || flags="TARGET_CFLAGS TARGET_CXXFLAGS TARGET_LDFLAGS"
+
+  for var in ${!PKG_*} ${flags} \
+             $([ -n "${fns}" ] && declare -f ${fns} | grep -oP '\$\{?[!#]?\K[A-Z][A-Z0-9_]+'); do
+    case ${var} in
+      # these belong to the build, not to the package
+      INSTALL|CONCURRENCY_*|MAKEFLAGS|CMAKE|CMAKE_CONF|PKG_CONFIG|PKG_CONFIG_*|HOST*| \
+      AR|AS|CC|CPP|CXX|LD|NM|OBJCOPY|OBJDUMP|RANLIB|STRIP|CFLAGS|CPPFLAGS|CXXFLAGS|LDFLAGS)
+        continue
+        ;;
+      PKG_*_TARGET|PKG_*_HOST|PKG_*_INIT|PKG_*_BOOTSTRAP)
+        [[ ${var,,} =~ _(${targets})$ ]] || continue
+        ;;
+      # a folder that doesn't exist changes nothing
+      PKG_PATCH_DIRS)
+        for dir in ${PKG_PATCH_DIRS}; do
+          if [[ ${dir} = /* ]] || [ -d ${PKG_DIR}/patches/${dir} ] || \
+             [ -d ${PROJECT_DIR}/${PROJECT}/patches/${PKG_NAME}/${dir} ] || \
+             [ -d ${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/patches/${PKG_NAME}/${dir} ]; then
+            echo "${var}=${dir}"
+          fi
+        done
+        continue
+        ;;
+    esac
+    [ -n "${!var+set}" ] && echo "${var}=${!var@Q}"
+  done | LC_ALL=C sort -u
+}
+
 calculate_stamp() {
   local stamp data global_dir
 
@@ -1124,7 +1166,7 @@ calculate_stamp() {
   [ -n "${global_dir}" ] && stamp+=" ${global_dir}"
 
   data="$(find -L ${stamp} -type f -not -name '.*' -print0 2>/dev/null | sed -z "s|^${ROOT}/||" | LC_ALL=C sort -zu | xargs -0 sha256sum)"
-  [ -n "${PKG_STAMP}" ] && data+=$'\n'"$(echo "${PKG_STAMP}" | sha256sum)"
+  data+=$'\n'"$(package_settings "${1}" | sha256sum)"
 
   echo "${data}" | sha256sum | cut -d" " -f1
 }
