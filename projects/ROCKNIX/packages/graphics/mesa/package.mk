@@ -61,7 +61,10 @@ PKG_MESON_OPTS_TARGET="-Dc_link_args=-lgcc \
 if listcontains "${GRAPHIC_DRIVERS}" "panfrost"; then
   # These options require that we have built mesa host as specified above
   PKG_MESON_OPTS_TARGET+=" -Dmesa-clc=system \
-                           -Dprecomp-compiler=system"
+                           -Dprecomp-compiler=system \
+                           -Dspirv-tools=enabled"
+else
+  PKG_MESON_OPTS_TARGET+=" -Dspirv-tools=disabled"
 fi
 
 if [ "${DISPLAYSERVER}" = "x11" ]; then
@@ -113,6 +116,9 @@ else
 fi
 
 post_unpack() {
+  # Mesa has no option for xcb-keysyms
+  sed -e "s/dependency('xcb-keysyms'/dependency(''/" -i "${PKG_BUILD}/meson.build"
+
   if [ "${DEVICE}" = "Q7790" ]; then
     for p in ${PKG_DIR}/patches/Q7790/*.patch; do
       echo "Applying Q7790 mesa patch $(basename ${p})"

@@ -26,7 +26,9 @@ else
   GRENDERER="0"
 fi
 
-PKG_CMAKE_OPTS_TARGET+=" -DUSE_OPENMP=ON"
+PKG_CMAKE_OPTS_TARGET+=" -DUSE_OPENMP=ON \
+                         -DSDL_SNDIO=OFF \
+                         -DSDL_LIBSAMPLERATE=OFF"
 
 post_unpack() {
   sed -i 's/\-O[23]/-Ofast/' ${PKG_BUILD}/CMakeLists.txt

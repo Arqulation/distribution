@@ -20,6 +20,13 @@ elif [ "${OPENGL_SUPPORT}" = "yes" ]; then
   PKG_MESON_OPTS_TARGET+=" -Dgl=enabled -Degl=disabled"
 fi
 
+if [ "${VULKAN_SUPPORT}" = "yes" ]; then
+  PKG_DEPENDS_TARGET+=" ${VULKAN}"
+  PKG_MESON_OPTS_TARGET+=" -Dvulkan=enabled"
+else
+  PKG_MESON_OPTS_TARGET+=" -Dvulkan=disabled"
+fi
+
 if [ "${DISPLAYSERVER}" = "wl" ]; then
   PKG_MESON_OPTS_TARGET+=" -Dwayland=enabled"
 else

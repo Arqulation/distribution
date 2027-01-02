@@ -20,7 +20,7 @@ configure_target() {
   export TARGET_CFLAGS="${TARGET_CFLAGS} -fcommon"
   export SDL2CONFIG=${SYSROOT_PREFIX}/usr/bin/sdl2-config
   cd ${PKG_BUILD}
-  ./configure --enable=medialib
+  ./configure --enable=medialib --disable=SDL_gfx --disable=vorbis-decoder
 }
 
 make_target() {

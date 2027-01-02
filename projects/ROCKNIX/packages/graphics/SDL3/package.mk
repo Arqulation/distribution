@@ -62,6 +62,13 @@ else
   PKG_CMAKE_OPTS_TARGET+=" -DSDL_VULKAN=OFF"
 fi
 
+if [[ "${ADDITIONAL_PACKAGES}" =~ libmali ]]; then
+  PKG_DEPENDS_TARGET+=" libmali"
+  PKG_CMAKE_OPTS_TARGET+=" -DSDL_ROCKCHIP=ON"
+else
+  PKG_CMAKE_OPTS_TARGET+=" -DSDL_ROCKCHIP=OFF"
+fi
+
 if [ "${DISPLAYSERVER}" = "wl" ]; then
   PKG_DEPENDS_TARGET+=" wayland"
   case ${ARCH} in

@@ -93,6 +93,13 @@ else
   PKG_FFMPEG_VDPAU="--disable-vdpau"
 fi
 
+if [ "${VULKAN_SUPPORT}" = "yes" ]; then
+  PKG_DEPENDS_TARGET+=" ${VULKAN}"
+  PKG_FFMPEG_VULKAN="--enable-vulkan"
+else
+  PKG_FFMPEG_VULKAN="--disable-vulkan"
+fi
+
 if build_with_debug; then
   PKG_FFMPEG_DEBUG="--enable-debug --disable-stripping"
 else
@@ -174,6 +181,7 @@ configure_target() {
               ${PKG_FFMPEG_RKMPP} \
               ${PKG_FFMPEG_VAAPI} \
               ${PKG_FFMPEG_VDPAU} \
+              ${PKG_FFMPEG_VULKAN} \
               --enable-runtime-cpudetect \
               --disable-hardcoded-tables \
               --disable-encoders \

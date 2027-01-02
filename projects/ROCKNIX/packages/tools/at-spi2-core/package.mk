@@ -11,4 +11,7 @@ pre_configure_target() {
                          -Ddbus_daemon=/usr/bin/dbus-daemon"
 
   TARGET_LDFLAGS="${TARGET_LDFLAGS} -lXi -lXext"
+
+  # at-spi2-core has no option for xres
+  sed -e "s/dependency('xres'/dependency(''/" -i "${PKG_BUILD}/meson.build"
 }

@@ -9,6 +9,8 @@ PKG_URL="https://github.com/haasn/libplacebo.git"
 PKG_DEPENDS_TARGET="toolchain ffmpeg SDL2 luajit libass"
 PKG_LONGDESC="The core rendering algorithms and ideas of mpv rewritten as an independent library."
 
+PKG_MESON_OPTS_TARGET="-Dshaderc=disabled"
+
 if [ "${VULKAN_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${VULKAN} glslang spirv-tools"
   PKG_MESON_OPTS_TARGET+=" -Dvulkan=enabled -Dglslang=enabled"
