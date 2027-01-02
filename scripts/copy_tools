@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2027-present ROCKNIX (https://github.com/ROCKNIX)
+
+###
+### Copy the tools from build_tools into the build root of the current device
+###
+
+set -e
+
+. config/options ""
+
+# x86_64 has an llvm of its own
+if [ "${TARGET_ARCH}" = "x86_64" ]; then
+  exit 0
+fi
+
+SHARED_BUILD="$(DEVICE_ROOT=shared-tools ARCH=aarch64 bash -c '. config/options ""; echo "${BUILD}"')"
+
+if [ ! -d "${SHARED_BUILD}" ]; then
+  exit 0
+fi
+
+exec 9>"${SHARED_BUILD}/.lock"
+flock 9
+
+if cat "${SHARED_BUILD}"/.stamps/*/build_host | cmp -s - "${STAMPS}/shared-tools"; then
+  exit 0
+fi
+
+echo "Copying the shared tools to ${BUILD}"
+
+mkdir -p "${BUILD}"
+set -o pipefail
+tar -C "${SHARED_BUILD}" -c --exclude="toolchain/etc/cmake-*.conf" \
+    --transform="s|${SHARED_BUILD}|${BUILD}|;s|aarch64-rocknix-linux-gnu|${TARGET_NAME}|" toolchain .stamps |
+  tar -C "${BUILD}" -x
+
+# Inside binaries the path has to keep its length, so slashes fill the gap
+PADDING="$(printf "%$((${#SHARED_BUILD} - ${#BUILD}))s" | tr " " /)"
+grep -rlIZ --exclude="*.m4f" "${SHARED_BUILD}" "${TOOLCHAIN}" | xargs -0r sed -i "s|${SHARED_BUILD}|${BUILD}|g"
+grep -rlZ "${SHARED_BUILD}" "${TOOLCHAIN}" | xargs -0r sed -i "s|${SHARED_BUILD}|${BUILD}${PADDING}|g"
+
+# ccache keeps its settings in the build root
+if [ -z "${CCACHE_DISABLE}" ]; then
+  ccache --max-size="${CCACHE_CACHE_SIZE}" --set-config compression_level="${CCACHE_COMPRESSLEVEL}"
+fi
+
+cat "${SHARED_BUILD}"/.stamps/*/build_host >"${STAMPS}/shared-tools"

@@ -1125,7 +1125,7 @@ package_settings() {
              $([ -n "${fns}" ] && declare -f ${fns} | grep -oP '\$\{?[!#]?\K[A-Z][A-Z0-9_]+'); do
     case ${var} in
       # these belong to the build, not to the package
-      INSTALL|CONCURRENCY_*|MAKEFLAGS|CMAKE|CMAKE_CONF|PKG_CONFIG|PKG_CONFIG_*|HOST*| \
+      ARCH|TARGET_ARCH|INSTALL|CONCURRENCY_*|MAKEFLAGS|CMAKE|CMAKE_CONF|PKG_CONFIG|PKG_CONFIG_*|HOST*| \
       AR|AS|CC|CPP|CXX|LD|NM|OBJCOPY|OBJDUMP|RANLIB|STRIP|CFLAGS|CPPFLAGS|CXXFLAGS|LDFLAGS)
         continue
         ;;
@@ -1145,7 +1145,7 @@ package_settings() {
         ;;
     esac
     [ -n "${!var+set}" ] && echo "${var}=${!var@Q}"
-  done | LC_ALL=C sort -u
+  done | sed "s|${BUILD}|BUILD|g; s|${TARGET_NAME}|TARGET_NAME|g" | LC_ALL=C sort -u
 }
 
 calculate_stamp() {

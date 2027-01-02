@@ -1,0 +1,25 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2027-present ROCKNIX (https://github.com/ROCKNIX)
+
+###
+### Build the tools that are the same for every ARM device once, in a build
+### root of their own
+###
+
+set -e
+
+# The name has to be longer than that of any device, because copy_tools puts the
+# path of the device in place of this one inside the binaries
+export DEVICE=SM8250 DEVICE_ROOT=shared-tools ARCH=aarch64 AUTOREMOVE=yes
+
+. config/options ""
+
+mkdir -p "${BUILD}"
+exec 8>"${BUILD}/.lock"
+if ! flock --nonblock 8; then
+  echo "Waiting for another build in ${BUILD}"
+  flock 8
+fi
+
+scripts/build_mt toolchain:host llvm:host qt6:host glslang:host spirv-tools:host heimdal:host

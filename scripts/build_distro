@@ -15,6 +15,11 @@ if [ -z "${ARCH}" ]; then
   exit 1
 fi
 
+# Every ARM device uses the same tools. CI builds them in a job of their own.
+if [ "${ARCH}" != "x86_64" ] && [ -z "${CI}" ]; then
+  scripts/build_tools
+fi
+
 . config/options ""
 . projects/${PROJECT}/devices/${DEVICE}/options
 
@@ -27,6 +32,8 @@ if ! flock --nonblock 8; then
   echo "Waiting for another build in ${BUILD}"
   flock 8
 fi
+
+scripts/copy_tools
 
 PKG_CLEAN="${CLEAN_NETWORK} ${CLEAN_OS_BASE} ${CLEAN_PACKAGES}"
 
