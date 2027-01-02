@@ -85,9 +85,8 @@ pre_configure_target(){
                           -DARTS_SHARED=OFF \
                           -DNAS=OFF \
                           -DNAS_SHARED=OFF \
-                          -DLIBSAMPLERATE=OFF \
-                          -DLIBSAMPLERATE_SHARED=OFF \
-                          -DSNDIO=OFF \
+                          -DSDL_LIBSAMPLERATE=OFF \
+                          -DSDL_SNDIO=OFF \
                           -DDISKAUDIO=OFF \
                           -DDUMMYAUDIO=OFF \
                           -DVIDEO_X11=OFF \
@@ -109,7 +108,8 @@ pre_configure_target(){
                           -DCLOCK_GETTIME=OFF \
                           -DSDL_RPATH=OFF \
                           -DRENDER_D3D=OFF \
-                          -DPIPEWIRE=ON \
+                          -DSDL_PIPEWIRE=OFF \
+                          -DSDL_WAYLAND_LIBDECOR=OFF \
                           -DPULSEAUDIO=ON"
 }
 

@@ -8,7 +8,7 @@ PKG_LICENSE="GPLv3"
 PKG_SITE="https://github.com/lxqt/qterminal"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
 PKG_LONGDESC="QTerminal is a lightweight Qt terminal emulator based on QTermWidget."
-PKG_DEPENDS_TARGET="toolchain qt6 qtermwidget lxqt-build-tools layer-shell-qt"
+PKG_DEPENDS_TARGET="toolchain qt6 qtermwidget lxqt-build-tools layer-shell-qt libcanberra"
 PKG_TOOLCHAIN="cmake"
 
 makeinstall_target() {

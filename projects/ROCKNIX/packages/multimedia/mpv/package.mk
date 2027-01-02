@@ -9,7 +9,7 @@ PKG_SHA256="068960e89211f2adc80af03f637fa393fb5e407d3dd23592c8fe8c5490bb7ae4"
 PKG_LICENSE="GPLv2+"
 PKG_SITE="https://github.com/mpv-player/mpv"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain ffmpeg SDL2 luajit libass libplacebo libdrm"
+PKG_DEPENDS_TARGET="toolchain ffmpeg SDL2 luajit libarchive libass libjpeg-turbo libplacebo libdrm"
 PKG_LONGDESC="Video player based on MPlayer/mplayer2 https://mpv.io"
 
 if [ "${OPENGLES_SUPPORT}" = yes ]; then
@@ -33,7 +33,7 @@ if [ "${TARGET_ARCH}" = "x86_64" ]; then
   PKG_MESON_OPTS_TARGET+=" -Dvaapi=enabled"
 fi
 
-PKG_MESON_OPTS_TARGET+=" -Ddrm=enabled"
+PKG_MESON_OPTS_TARGET+=" -Ddrm=enabled -Dpipewire=disabled -Dsndio=disabled"
 
 post_makeinstall_target() {
   cp ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin

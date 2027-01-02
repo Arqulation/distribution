@@ -11,6 +11,8 @@ PKG_DEPENDS_TARGET="toolchain cairo wayland pango glib mako-notify"
 PKG_LONGDESC="Meso - A lightweight notification daemon for Wayland. Works on Sway."
 PKG_TOOLCHAIN="meson"
 
+PKG_MESON_OPTS_TARGET="-Dicons=disabled"
+
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
   cp -r  ${PKG_BUILD}/.${TARGET_NAME}/mako ${INSTALL}/usr/bin

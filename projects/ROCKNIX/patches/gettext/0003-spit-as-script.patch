@@ -1,0 +1,13 @@
+Always install spit as a Python script
+
+--- a/gettext-tools/configure
++++ b/gettext-tools/configure
+@@ -123843,7 +123843,7 @@
+ 
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for the libjson-c library" >&5
+ printf %s "checking for the libjson-c library... " >&6; }
+-LIBJSON_C=?
++LIBJSON_C=
+ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+ /* end confdefs.h.  */
+ #include <json-c/json_c_version.h>

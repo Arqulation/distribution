@@ -4,5 +4,7 @@
 # PKG_DIR resolves here, so this shadow keeps copies of core's scripts/ and config/
 . ${ROOT}/packages/wayland/util/foot/package.mk
 
+PKG_DEPENDS_TARGET+=" systemd"
+
 # codeberg regenerated this tag's archive, so core's checksum no longer matches upstream
 PKG_SHA256="f5917cad2d7b723b99873e53d78fd10ea202923d189aed5086591fc53b70b7e3"

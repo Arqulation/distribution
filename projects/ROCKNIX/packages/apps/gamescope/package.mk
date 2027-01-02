@@ -19,7 +19,8 @@ if [ "${VULKAN_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" ${VULKAN}"
 fi
 
-PKG_MESON_OPTS_TARGET="-Ddrm_backend=enabled \
+PKG_MESON_OPTS_TARGET="-Dforce_fallback_for=libliftoff,vkroots,wlroots \
+                       -Ddrm_backend=enabled \
                        -Dpipewire=enabled \
                        -Denable_openvr_support=false \
                        -Davif_screenshots=disabled \

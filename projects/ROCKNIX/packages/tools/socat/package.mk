@@ -8,7 +8,7 @@ PKG_SHA256="25bc6476292b2e614220989c77b0b6fca87bb2525d9747b31a6639b1fb602418"
 PKG_LICENSE="GPLv2+"
 PKG_SITE="http://www.dest-unreach.org/socat/download"
 PKG_URL="${PKG_SITE}/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
-PKG_DEPENDS_TARGET="toolchain"
+PKG_DEPENDS_TARGET="toolchain openssl"
 PKG_LONGDESC="A multipurpose relay (SOcket CAT)"
 PKG_TOOLCHAIN="configure"
 
