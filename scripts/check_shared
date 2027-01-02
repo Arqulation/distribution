@@ -1,0 +1,60 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2027-present ROCKNIX (https://github.com/ROCKNIX)
+
+# List the packages that devices with the same build root have to build again,
+# and what makes them differ
+
+export PROJECT=ROCKNIX DEVICE ARCH
+
+# Write down what decides how each package is built
+if [ "${1}" = "--worker" ]; then
+  exec >"$(mktemp "${2}.XXXXXX")"
+  . config/options ""
+  for package in "${@:3}"; do
+    (
+      source_package "${package}" &>/dev/null
+      package_settings "${package#*:}" | sed "s|^|${package} |"
+      package_settings() { :; }
+      echo "${package} files=$(calculate_stamp)"
+    )
+  done
+  exit 0
+fi
+
+set -e -o pipefail
+
+export BUILD_DIR="$(mktemp -d)"
+trap 'rm -rf "${BUILD_DIR}"' EXIT
+
+declare -A devices
+for options in projects/${PROJECT}/devices/*/options; do
+  DEVICE="$(basename "${options%/options}")"
+  root="$(grep -oP 'DEVICE_ROOT:-\K\w+' "${options}" || echo "${DEVICE}")"
+  devices[${root}.aarch64]+=" ${DEVICE}"
+  grep -q 'ENABLE_32BIT="no"' "${options}" || devices[${root}.arm]+=" ${DEVICE}"
+done
+
+for root in "${!devices[@]}"; do
+  [ "$(wc -w <<<"${devices[${root}]}")" -gt 1 ] || continue
+  ARCH="${root#*.}"
+  [ "${ARCH}" = "arm" ] && target="arm" || target="image"
+
+  for DEVICE in ${devices[${root}]}; do
+    scripts/pkgjson | scripts/genbuildplan.py --hide-wants --build "${target}" 2>/dev/null | \
+      awk '{print $2 ~ /:/ ? $2 : $2 ":target"}' | sort -u | \
+      xargs --max-args=32 --max-procs="$(nproc)" "${0}" --worker "${BUILD_DIR}/${root}"
+  done
+
+  cat "${BUILD_DIR}/${root}".* | awk -v root="${root}" '
+    {
+      count[$0]++
+      if ($2 ~ /^files=/) devices[$1]++
+    }
+    END {
+      for (line in count) {
+        split(line, part, /[ =]/)
+        if (count[line] < devices[part[1]]) print root, part[1], part[2]
+      }
+    }'
+done | sort -u
