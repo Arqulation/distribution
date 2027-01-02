@@ -6,14 +6,14 @@
   # generated code.
     case ${TARGET_ARCH} in
       aarch64)
-        TARGET_CPU="cortex-x3"
-        TARGET_CPU_FLAGS="+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
+        TARGET_CPU="cortex-a76.cortex-a55"
+        TARGET_CPU_FLAGS="+crc+crypto+fp+simd+rcpc"
         ;;
       arm)
         TARGET_KERNEL_ARCH="arm64"
         TARGET_FLOAT="hard"
-        TARGET_CPU="cortex-a710"
-        TARGET_CPU_FLAGS="+fp16+crypto+i8mm+bf16"
+        TARGET_CPU="cortex-a76.cortex-a55"
+        TARGET_CPU_FLAGS="+crc"
         TARGET_FPU="crypto-neon-fp-armv8"
         ;;
     esac
@@ -21,11 +21,14 @@
     PARTITION_TABLE="gpt"
     HW_CPU="Snapdragon 8 Gen 2"
 
+  # Device to share the build root with
+    DEVICE_ROOT="${DEVICE_ROOT:-SM8250}"
+
   # Kernel target
     KERNEL_TARGET="Image"
 
   # Additional kernel make parameters (for example to specify the u-boot loadaddress)
-    KERNEL_MAKE_EXTRACMD=" $(get_kernel_make_extracmd)"
+    KERNEL_MAKE_EXTRACMD=" $(get_kernel_make_extracmd) KCFLAGS=-march=armv9-a+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
 
   # Kernel cmdline
     EXTRA_CMDLINE="quiet rootwait console=tty0 allow_mismatched_32bit_el0 fw_devlink.strict=1 pcie_port_pm=force irqaffinity=0-2 cgroup.memory=nokmem,nosocket nosoftlockup usbcore.interrupt_interval_override=045e:028e:2 gpt"

@@ -4,18 +4,21 @@
 
   # The TARGET_CPU variable controls which processor should be targeted for
   # generated code.
-    TARGET_CPU="cortex-x4"
-    TARGET_CPU_FLAGS="+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
+    TARGET_CPU="cortex-a76.cortex-a55"
+    TARGET_CPU_FLAGS="+crc+crypto+fp+simd+rcpc"
 
     PARTITION_TABLE="gpt"
     HW_CPU="Snapdragon G2 Gen 2"
     ENABLE_32BIT="no"
 
+  # Device to share the build root with
+    DEVICE_ROOT="${DEVICE_ROOT:-SM8250}"
+
   # Kernel target
     KERNEL_TARGET="Image"
 
   # Additional kernel make parameters (for example to specify the u-boot loadaddress)
-    KERNEL_MAKE_EXTRACMD=" $(get_kernel_make_extracmd)"
+    KERNEL_MAKE_EXTRACMD=" $(get_kernel_make_extracmd) KCFLAGS=-march=armv9.2-a+fp16+crypto+i8mm+bf16+memtag+sm4+sha3+nosve+nosve2"
 
   # Kernel cmdline
     EXTRA_CMDLINE="rootwait quiet video=efifb:off video=DSI-2:d console=tty0 irqaffinity=0-1 cgroup.memory=nokmem,nosocket nosoftlockup usbcore.interrupt_interval_override=045e:028e:2 gpt"

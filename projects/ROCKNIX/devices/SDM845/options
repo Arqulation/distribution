@@ -6,13 +6,13 @@
   # generated code.
     case ${TARGET_ARCH} in
       aarch64)
-        TARGET_CPU="cortex-a75.cortex-a55"
-        TARGET_CPU_FLAGS="+crypto+crc+fp+simd"
+        TARGET_CPU="cortex-a76.cortex-a55"
+        TARGET_CPU_FLAGS="+crc+crypto+fp+simd+rcpc"
         ;;
       arm)
         TARGET_KERNEL_ARCH="arm64"
         TARGET_FLOAT="hard"
-        TARGET_CPU="cortex-a75.cortex-a55"
+        TARGET_CPU="cortex-a76.cortex-a55"
         TARGET_CPU_FLAGS="+crc"
         TARGET_FPU="crypto-neon-fp-armv8"
         ;;
@@ -20,6 +20,9 @@
 
     PARTITION_TABLE="gpt"
     HW_CPU="Snapdragon 845"
+
+  # Device to share the build root with
+    DEVICE_ROOT="${DEVICE_ROOT:-SM8250}"
 
   # Kernel target
     KERNEL_TARGET="Image"
