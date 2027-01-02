@@ -22,6 +22,7 @@ configure_target() {
 make_target() {
   HOME=${ROOT} GOCACHE=${ROOT}/.cache/go-build \
        ${GOLANG} build -a -tags noupgrade -ldflags "${LDFLAGS}" -o bin/syncthing -v ./cmd/syncthing
+  chmod -R u+w ${PKG_BUILD}/.gopath
 }
 
 makeinstall_target() {
