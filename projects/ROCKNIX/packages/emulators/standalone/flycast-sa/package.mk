@@ -6,7 +6,7 @@ PKG_VERSION="5aa091fde632fb332c8d8c34e280d62dc951954c" #v2.7
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/flyinghead/flycast"
 PKG_URL="${PKG_SITE}.git"
-PKG_DEPENDS_TARGET="toolchain alsa SDL2 libzip curl miniupnpc lua54 libao"
+PKG_DEPENDS_TARGET="toolchain alsa-lib SDL2 libzip curl miniupnpc lua54 libao"
 PKG_LONGDESC="Flycast is a multiplatform Sega Dreamcast, Naomi and Atomiswave emulator"
 
 if [ "${OPENGL_SUPPORT}" = "yes" ] && [ ! "${PREFER_GLES}" = "yes" ]; then

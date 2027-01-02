@@ -7,7 +7,7 @@ PKG_SHA256="282eb1536e1bfd9c87ac8cad79b5b5761ca7ade5a5c7ed5498508c768fb352fc"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/hatari/hatari"
 PKG_URL="https://github.com/hatari/hatari/archive/${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain linux glibc systemd alsa-lib SDL2 portaudio zlib capsimg libpng"
+PKG_DEPENDS_TARGET="toolchain glibc systemd alsa-lib SDL2 portaudio zlib capsimg libpng"
 PKG_DEPENDS_UNPACK="capsimg"
 PKG_LONGDESC="Hatari is an Atari ST/STE/TT/Falcon emulator"
 
