@@ -16,10 +16,17 @@ set -e
 [ -z "${HOST_NAME}" ] && export HOST_NAME="$($LOCAL_CC -dumpmachine)"
 TARGET_NAME=$TARGET_GCC_ARCH-rocknix-linux-gnu${TARGET_ABI}
 
-BUILD=${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-${DEVICE:-$PROJECT}.${TARGET_ARCH}
+BUILD=${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-${DEVICE_ROOT:-${DEVICE:-$PROJECT}}.${TARGET_ARCH}
 
 if [ -n "$BUILD_SUFFIX" ]; then
   BUILD+="-${BUILD_SUFFIX}"
+fi
+
+# the 64-bit image takes files from the 32-bit one, so every device keeps its own
+if [ "${TARGET_ARCH}" = "arm" ]; then
+  IMAGE_ROOT=${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-${DEVICE}.arm/image
+else
+  IMAGE_ROOT=$BUILD/image
 fi
 
 THREAD_CONTROL=${BUILD}/.threads
@@ -27,7 +34,7 @@ THREAD_CONTROL=${BUILD}/.threads
 TARGET_ADDONS="$TARGET_IMG/$ADDONS/$ADDON_PATH"
 ADDON_BUILD="$BUILD/$ADDONS/$1"
 STAMPS=$BUILD/.stamps
-STAMPS_INSTALL=$BUILD/image/.stamps
+STAMPS_INSTALL=$IMAGE_ROOT/.stamps
 DOCS=DOCS
 TOOLCHAIN=$BUILD/toolchain
 SYSROOT_PREFIX=$TOOLCHAIN/$TARGET_NAME/sysroot
@@ -37,7 +44,7 @@ TARGET_PREFIX=$TOOLCHAIN/bin/$TARGET_NAME-
 FAKEROOT_SCRIPT=$BUILD/.fakeroot
 
 if [ -z "$INSTALL" ]; then
-  INSTALL=$BUILD/image/system
+  INSTALL=$IMAGE_ROOT/system
 fi
 
 . config/sources
