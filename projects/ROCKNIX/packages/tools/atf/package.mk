@@ -49,8 +49,6 @@ makeinstall_target() {
   cp -a build/${ATF_PLATFORM}/release/${ATF_BL31_BINARY} ${INSTALL}/usr/share/bootloader
 
   # Stage BL31 in the sysroot: a build dir neither survives AUTOREMOVE nor crosses a CI job
-  if [ -n "${ATF_BL31_BINARY}" ]; then
-    mkdir -p ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
-    cp -a build/${ATF_PLATFORM}/release/${ATF_BL31_BINARY} ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
-  fi
+  mkdir -p ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
+  cp -a build/${ATF_PLATFORM}/release/${ATF_BL31_BINARY:-bl31/bl31.elf} ${SYSROOT_PREFIX}/usr/share/${PKG_NAME}
 }

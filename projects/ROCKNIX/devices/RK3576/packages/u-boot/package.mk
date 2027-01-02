@@ -21,7 +21,7 @@ fi
 pre_make_target() {
   PKG_UBOOT_CONFIG="generic-rk3576_defconfig"
   PKG_MINILOADER="spl/u-boot-spl.bin"
-  PKG_BL31="$(get_build_dir atf)/build/${ATF_PLATFORM}/release/bl31/bl31.elf"
+  PKG_BL31="${SYSROOT_PREFIX}/usr/share/atf/bl31.elf"
   PKG_DDR_BIN="$(get_build_dir rkbin)/bin/rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin"
 }
 
