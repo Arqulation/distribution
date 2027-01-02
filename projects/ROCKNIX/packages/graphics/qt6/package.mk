@@ -39,12 +39,8 @@ else
 fi
 
 # Vulkan support
-if [ "${VULKAN_SUPPORT}" = "yes" ]; then
-  PKG_DEPENDS_TARGET+=" ${VULKAN}"
-  PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=ON"
-else
-  PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=OFF"
-fi
+PKG_DEPENDS_TARGET+=" vulkan-loader"
+PKG_CMAKE_OPTS_TARGET+=" -DQT_FEATURE_vulkan=ON"
 
 
 pre_configure_host() {
