@@ -43,7 +43,7 @@ configure_target() {
 
 make_target() {
   cargo build \
-    --target ${TARGET_NAME} \
+    --target ${RUST_TARGET} \
     --no-default-features \
     --release
 }
@@ -51,7 +51,7 @@ make_target() {
 
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
-    cp -a ${PKG_BUILD}/.${TARGET_NAME}/target/${TARGET_NAME}/release/gopher64 ${INSTALL}/usr/bin
+    cp -a ${PKG_BUILD}/.${TARGET_NAME}/target/${RUST_TARGET}/release/gopher64 ${INSTALL}/usr/bin
     cp -a ${PKG_DIR}/scripts/start_gopher64.sh ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/config/gopher64

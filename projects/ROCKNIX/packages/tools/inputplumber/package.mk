@@ -44,13 +44,13 @@ make_target() {
   export BINDGEN_EXTRA_CLANG_ARGS="--sysroot=${SYSROOT_PREFIX} -isystem ${SYSROOT_PREFIX}/usr/include"
 
   cargo build \
-    --target ${TARGET_NAME} \
+    --target ${RUST_TARGET} \
     --release
 }
 
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
-  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${TARGET_NAME}/release/inputplumber ${INSTALL}/usr/bin/
+  cp ${PKG_BUILD}/.${TARGET_NAME}/target/${RUST_TARGET}/release/inputplumber ${INSTALL}/usr/bin/
 
   mkdir -p ${INSTALL}/usr
   rsync -ar ${PKG_BUILD}/rootfs/usr/ ${INSTALL}/usr/

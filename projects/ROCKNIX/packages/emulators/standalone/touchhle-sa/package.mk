@@ -18,13 +18,13 @@ make_target() {
 
   cargo build \
     --no-default-features \
-    --target ${TARGET_NAME} \
+    --target ${RUST_TARGET} \
     --release
 }
 
 makeinstall_target() {
   mkdir -p ${INSTALL}/usr/bin
-    cp -a ${PKG_BUILD}/.${TARGET_NAME}/target/${TARGET_NAME}/release/touchHLE ${INSTALL}/usr/bin
+    cp -a ${PKG_BUILD}/.${TARGET_NAME}/target/${RUST_TARGET}/release/touchHLE ${INSTALL}/usr/bin
     cp -a ${PKG_DIR}/scripts/* ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/usr/lib/touchHLE/touchHLE_dylibs

@@ -53,6 +53,13 @@ XORG_PATH_DRIVERS=/usr/lib/xorg/modules/drivers
 
 . config/optimize
 
+# host and target need different names, so only a cross build can use Rust's official release
+if [ "${TARGET_ARCH}" = "${MACHINE_HARDWARE_NAME}" ]; then
+  RUST_TARGET="${TARGET_NAME}"
+else
+  RUST_TARGET="${TARGET_ARCH}-unknown-linux-gnu"
+fi
+
 # use different toolchain for 64/32 split builds
 if [ -z "$KERNEL_TOOLCHAIN" -a "$TARGET_KERNEL_ARCH" = "arm64" -a "$TARGET_ARCH" = "arm" ]; then
   KERNEL_TOOLCHAIN="aarch64"
