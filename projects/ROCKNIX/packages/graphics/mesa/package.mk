@@ -11,7 +11,6 @@ PKG_URL="https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-${PKG_VERSION}/
 PKG_DEPENDS_HOST="toolchain:host expat:host libclc:host libdrm:host llvm:host Mako:host pyyaml:host spirv-tools:host"
 PKG_DEPENDS_TARGET="toolchain expat libdrm Mako:host pyyaml:host systemd zstd"
 PKG_LONGDESC="Mesa is a 3-D graphics library with an API."
-PKG_PATCH_DIRS+=" ${DEVICE}"
 
 if [ "${DEVICE}" = "Q7790" ]; then
   # Adreno 722 needs Mesa 26.3.x (has the A722 entry) plus Armada's A722 patches.
@@ -119,7 +118,7 @@ post_unpack() {
   # Mesa has no option for xcb-keysyms
   sed -e "s/dependency('xcb-keysyms'/dependency(''/" -i "${PKG_BUILD}/meson.build"
 
-  if [ "${DEVICE}" = "Q7790" ]; then
+  if [ "${PKG_SKIP_PATCHES}" = "yes" ]; then
     for p in ${PKG_DIR}/patches/Q7790/*.patch; do
       echo "Applying Q7790 mesa patch $(basename ${p})"
       patch -d ${PKG_BUILD} -p1 < ${p} || exit 1
@@ -128,14 +127,16 @@ post_unpack() {
 }
 
 post_makeinstall_target() {
-  # While this likely breaks panfrost vulkan, it does fix vulkaninfo on libmali-vulkan
-  if [ "${DEVICE}" = "S922X" ]; then
-    rm -f ${INSTALL}/usr/lib/libvulkan_panfrost.so ${INSTALL}/usr/share/vulkan/icd.d/panfrost_icd.*.json
-  fi
-
   if [ "${VULKAN_SUPPORT}" = "yes" ] && listcontains "${VULKAN_DRIVERS_MESA}" "freedreno"; then
     mkdir -p ${INSTALL}/usr/share/drirc.d ${INSTALL}/usr/config/modules
     cp ${PKG_DIR}/config/01-rocknix-turnip.conf ${INSTALL}/usr/share/drirc.d
     cp "${PKG_DIR}/scripts/Autotune Report.sh" ${INSTALL}/usr/config/modules
+  fi
+}
+
+post_install() {
+  # While this likely breaks panfrost vulkan, it does fix vulkaninfo on libmali-vulkan
+  if [ "${DEVICE}" = "S922X" ]; then
+    rm -f ${INSTALL}/usr/lib/libvulkan_panfrost.so ${INSTALL}/usr/share/vulkan/icd.d/panfrost_icd.*.json
   fi
 }
