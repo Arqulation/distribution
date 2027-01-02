@@ -15,7 +15,6 @@ on:
 
 jobs:
   build-arm:
-    if: ${{ inputs.DEVICE != 'SM8650' && inputs.DEVICE != 'SM7675' && inputs.DEVICE != 'Q7790' && inputs.DEVICE != 'SM8750' }}
     runs-on: ubuntu-24.04
     env:
       PROJECT: ${{ inputs.PROJECT }}
@@ -92,7 +91,8 @@ jobs:
 
       - name: Compress directory
         run: |
-          tar --zstd -cf build.arm.tar.zst build.ROCKNIX-${{ inputs.DEVICE }}.arm/image
+          tar --zstd --exclude=build.ROCKNIX-${{ inputs.DEVICE }}.arm/build \
+            -cf build.arm.tar.zst build.ROCKNIX-${{ inputs.DEVICE }}.arm
       - uses: actions/upload-artifact@v7
         with:
           name: arm (${{ inputs.DEVICE }})

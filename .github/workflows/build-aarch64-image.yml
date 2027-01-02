@@ -9,6 +9,9 @@ on:
       DEVICE:
         required: true
         type: string
+      DEVICE_ROOT:
+        required: true
+        type: string
       OWNER_LC:
         required: true
         type: string
@@ -50,11 +53,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download arm (${{ inputs.DEVICE }})
+      - name: Download arm (${{ inputs.DEVICE_ROOT }})
         if: ${{ inputs.DEVICE != 'SM8650' && inputs.DEVICE != 'SM7675' && inputs.DEVICE != 'Q7790' && inputs.DEVICE != 'SM8750' }}
         uses: actions/download-artifact@v8
         with:
-          name: arm (${{ inputs.DEVICE }})
+          name: arm (${{ inputs.DEVICE_ROOT }})
 
       - name: Extract artifact arm
         if: ${{ inputs.DEVICE != 'SM8650' && inputs.DEVICE != 'SM7675' && inputs.DEVICE != 'Q7790' && inputs.DEVICE != 'SM8750' }}
@@ -65,10 +68,10 @@ jobs:
         if: ${{ inputs.DEVICE != 'SM8650' && inputs.DEVICE != 'SM7675' && inputs.DEVICE != 'Q7790' && inputs.DEVICE != 'SM8750' }}
         run: rm build.arm.tar.zst
         
-      - name: Download emu-libretro (${{ inputs.DEVICE }})
+      - name: Download emu-libretro (${{ inputs.DEVICE_ROOT }})
         uses: actions/download-artifact@v8
         with:
-          name: emu-libretro (${{ inputs.DEVICE }})
+          name: emu-libretro (${{ inputs.DEVICE_ROOT }})
 
       - name: Extract artifact emu-libretro
         run: |
@@ -78,10 +81,10 @@ jobs:
       - name: Clean up compressed emu-libretro file
         run: rm build.emu-libretro.tar*
 
-      - name: Download emu-standalone (${{ inputs.DEVICE }})
+      - name: Download emu-standalone (${{ inputs.DEVICE_ROOT }})
         uses: actions/download-artifact@v8
         with:
-          name: emu-standalone (${{ inputs.DEVICE }})
+          name: emu-standalone (${{ inputs.DEVICE_ROOT }})
 
       - name: Extract artifact emu-standalone
         run: |
@@ -103,7 +106,7 @@ jobs:
           ./scripts/get_env > .env
           set -e
           { docker run --init --env-file .env --rm --user $(id -u):$(id -g) -v ${PWD}:${PWD} -w ${PWD} "ghcr.io/${{ inputs.OWNER_LC }}/rocknix-build:latest" \
-            bash -c "./scripts/build_distro"; echo $? > docker_exit_code; } | tee output.log | grep -E  --color=never --line-buffered "^GET|^UNPACK|^BUILD|^INSTALL" || true
+            bash -ec "if [ -d build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.arm ]; then ARCH=arm ./scripts/build_distro; fi; ./scripts/build_distro"; echo $? > docker_exit_code; } | tee output.log | grep -E  --color=never --line-buffered "^GET|^UNPACK|^BUILD|^INSTALL" || true
           exit_code=$(<docker_exit_code)
           exit $exit_code
 
@@ -114,7 +117,7 @@ jobs:
           name: output.logs (${{ inputs.DEVICE }}-aarch64-image)
           path: |
             output.log
-            ./build.ROCKNIX-${{ inputs.DEVICE }}.aarch64/.threads/logs/
+            ./build.ROCKNIX-${{ inputs.DEVICE_ROOT }}.aarch64/.threads/logs/
 
       - name: Get date
         run: echo "DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
