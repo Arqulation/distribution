@@ -16,6 +16,7 @@ case ${DEVICE} in
   RK3588|S922X|RK3399|RK3566*)
     PKG_DEPENDS_TARGET+=" mupen64plus-sa-simplecore"
     PKG_DEPENDS_UNPACK+=" mupen64plus-sa-simplecore"
+    PKG_BUILD_SIMPLE="yes"
     ;;
 esac
 
@@ -50,13 +51,11 @@ make_target() {
   make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
   cp -a ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle.so ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle-base.so
 
-  case ${DEVICE} in
-    RK3588|S922X|RK3399|RK3566*)
-      export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
-      make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
-      cp -a ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle.so ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle-simple.so
-      ;;
-  esac
+  if [ "${PKG_BUILD_SIMPLE}" = "yes" ]; then
+    export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
+    make -C projects/unix all ${PKG_MAKE_OPTS_TARGET}
+    cp -a ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle.so ${PKG_BUILD}/projects/unix/mupen64plus-rsp-hle-simple.so
+  fi
 }
 
 makeinstall_target() {

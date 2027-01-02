@@ -19,6 +19,12 @@ case ${DEVICE} in
     ;;
 esac
 
+case ${DEVICE} in
+  RK3588|S922X|RK3399|RK3566*|AMD64)
+    PKG_BUILD_SIMPLE="yes"
+    ;;
+esac
+
 case ${OPENGL} in
   no)
     PKG_DEPENDS_TARGET+=" ${OPENGLES}"
@@ -54,13 +60,11 @@ make_target() {
   make -C projects/unix all NO_SRC=1 ${PKG_MAKE_OPTS_TARGET}
   cp -a ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl.so ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl-base.so
 
-  case ${DEVICE} in
-    RK3588|S922X|RK3399|RK3566*|AMD64)
-      export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
-      make -C projects/unix NO_SRC=1 all ${PKG_MAKE_OPTS_TARGET}
-      cp -a ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl.so ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl-simple.so
-      ;;
-  esac
+  if [ "${PKG_BUILD_SIMPLE}" = "yes" ]; then
+    export APIDIR=$(get_build_dir mupen64plus-sa-simplecore)/src/api
+    make -C projects/unix NO_SRC=1 all ${PKG_MAKE_OPTS_TARGET}
+    cp -a ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl.so ${PKG_BUILD}/projects/unix/mupen64plus-audio-sdl-simple.so
+  fi
 }
 
 makeinstall_target() {

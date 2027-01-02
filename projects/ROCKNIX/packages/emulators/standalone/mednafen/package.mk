@@ -14,32 +14,31 @@ case ${DEVICE} in
   H700|SM8*) PKG_PATCH_DIRS+=" sdl-input" ;;
 esac
 
+# unsupported modules
+PKG_CONFIGURE_OPTS_TARGET="--disable-apple2 \
+                           --disable-sasplay \
+                           --disable-ssfplay"
+
+case ${DEVICE} in
+  RK3326|RK3566*|H700)
+    PKG_CONFIGURE_OPTS_TARGET+=" --disable-snes \
+                                 --disable-ss \
+                                 --disable-psx"
+    ;;
+  RK3399)
+    PKG_CONFIGURE_OPTS_TARGET+=" --disable-snes \
+                                 --disable-ss"
+    ;;
+  RK3588)
+    PKG_CONFIGURE_OPTS_TARGET+=" --disable-snes"
+    ;;
+esac
+
 pre_configure_target() {
   export CFLAGS="${CFLAGS} -flto -fipa-pta"
   export CXXFLAGS="${CXXFLAGS} -flto -fipa-pta"
   export LDFLAGS="${LDFLAGS} -flto -fipa-pta"
 
-  # unsupported modules
-  DISABLED_MODULES+=" --disable-apple2 \
-                      --disable-sasplay \
-                      --disable-ssfplay"
-
-  case ${DEVICE} in
-    RK3326|RK3566*|H700)
-      DISABLED_MODULES+=" --disable-snes \
-                          --disable-ss \
-                          --disable-psx"
-      ;;
-    RK3399)
-      DISABLED_MODULES+=" --disable-snes \
-                          --disable-ss"
-      ;;
-    RK3588)
-      DISABLED_MODULES+=" --disable-snes"
-      ;;
-  esac
-
-  PKG_CONFIGURE_OPTS_TARGET="${DISABLED_MODULES}"
   # Need to update automake files
   (
     cd ..

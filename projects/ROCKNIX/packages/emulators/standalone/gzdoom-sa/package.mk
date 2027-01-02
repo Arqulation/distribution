@@ -24,15 +24,11 @@ pre_configure_host() {
 pre_configure_target() {
   PKG_CMAKE_OPTS_TARGET="-DCMAKE_BUILD_TYPE=Release \
                          -DFORCE_CROSSCOMPILE=ON \
-                         -DIMPORT_EXECUTABLES=${PKG_BUILD}/.${HOST_NAME}/ImportExecutables.cmake \
+                         -DIMPORT_EXECUTABLES=${TOOLCHAIN}/lib/gzdoom-sa/ImportExecutables.cmake \
                          -DZMUSIC_LIBRARIES=${SYSROOT_PREFIX}/usr/lib/libzmusic.so \
                          -DZMUSIC_INCLUDE_DIR=${SYSROOT_PREFIX}/usr/include \
-                         -DNO_GTK=ON"
-
-  ### Enable GLES on devices that don't support OpenGL.
-  if [ ! "${OPENGL_SUPPORT}" = "yes" ] || [ ${PREFER_GLES} = "yes" ]; then
-    PKG_CMAKE_OPTS_TARGET+=" -DHAVE_GLES2=ON"
-  fi
+                         -DNO_GTK=ON \
+                         -DHAVE_GLES2=ON"
 
   ### Enable vulkan support on devices that have it available.
   if [ "${VULKAN_SUPPORT}" = "yes" ]; then
@@ -43,7 +39,9 @@ pre_configure_target() {
 }
 
 makeinstall_host() {
-  :
+  mkdir -p ${TOOLCHAIN}/lib/gzdoom-sa
+    cp -a tools ImportExecutables.cmake ${TOOLCHAIN}/lib/gzdoom-sa
+    sed -e "s#${PKG_BUILD}/.${HOST_NAME}#${TOOLCHAIN}/lib/gzdoom-sa#" -i ${TOOLCHAIN}/lib/gzdoom-sa/ImportExecutables.cmake
 }
 
 makeinstall_target() {

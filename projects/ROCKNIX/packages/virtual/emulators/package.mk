@@ -98,6 +98,12 @@ case "${DEVICE}" in
     LIBRETRO_CORES+=" beetle-psx-lr beetle-saturn-lr bsnes-lr bsnes-hd-lr dolphin-lr"
 esac
 
+# Ship ARMSX2's own Turnip build on the Adreno 6xx/7xx families. SM8750
+# (Adreno 8xx) keeps the system driver.
+case "${DEVICE}" in
+  SM4450|SM6115|SM7675|SM8250|SM8550|SM8650|SDM845) PKG_EMUS+=" armsx2-turnip" ;;
+esac
+
 # Split building emulators into 2 stages, needed to fit the jobs into the 6 hour GH runner time limit.
 case "${TARGET_TYPE}" in
   cores_only)
