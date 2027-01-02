@@ -47,7 +47,9 @@ makeinstall_target() {
 
   # Shared gptokeyb config
   cp -a ${PKG_DIR}/config/common/gptokeyb/* ${INSTALL}/usr/config/azahar
+}
 
+post_install() {
   # Concat common pre-controls, controls and post-controls config file sections
   # to build qt-config.ini. The <(echo) command just inserts a newline between
   # concatenated files nicely.

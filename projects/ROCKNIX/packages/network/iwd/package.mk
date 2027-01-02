@@ -10,12 +10,16 @@ pre_configure_target() {
 post_makeinstall_target() {
   rm -rf ${INSTALL}/usr/lib/systemd/system
 
+  mkdir -p ${INSTALL}/usr/bin
+    cp -P ${PKG_DIR}/scripts/iwd_get-networks ${INSTALL}/usr/bin
+}
+
+post_install() {
   mkdir -p ${INSTALL}/etc/iwd
   case "${DEVICE}" in
     SM7675) cp -P ${PKG_DIR}/sources/main.conf.sm7675 ${INSTALL}/etc/iwd/main.conf ;;
     *)      cp -P ${PKG_DIR}/sources/main.conf        ${INSTALL}/etc/iwd/main.conf ;;
   esac
 
-  mkdir -p ${INSTALL}/usr/bin
-    cp -P ${PKG_DIR}/scripts/iwd_get-networks ${INSTALL}/usr/bin
+  enable_service iwd.service
 }

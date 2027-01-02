@@ -86,7 +86,9 @@ post_makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/config/MangoHud
   cp -rf ${PKG_DIR}/config/* ${INSTALL}/usr/config/MangoHud
+}
 
+post_install() {
   # Customize config per platform, eg set font size for display resolution
   case ${DEVICE} in
     RK3326)

@@ -43,7 +43,9 @@ post_makeinstall_target() {
 
   mkdir -p ${INSTALL}/etc/mpv
     cp ${PKG_DIR}/config/mpv.conf ${INSTALL}/etc/mpv/
+}
 
+post_install() {
   case ${DEVICE} in
     RK3326|RK3399|RK3566)
       sed -i 's/^hwdec=.*/&\nhwdec-codecs=all/' ${INSTALL}/etc/mpv/mpv.conf ${INSTALL}/usr/config/mpv/mpv.conf

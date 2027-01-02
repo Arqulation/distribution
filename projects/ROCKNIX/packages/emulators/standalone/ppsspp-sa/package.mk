@@ -91,11 +91,11 @@ makeinstall_target() {
     rm -f ${INSTALL}/usr/config/ppsspp/assets/gamecontrollerdb.txt
     ln -sf NotoSansJP-Regular.ttf ${INSTALL}/usr/config/ppsspp/assets/Roboto_Condensed-Regular.ttf
     curl -Lo ${INSTALL}/usr/config/ppsspp/PSP/Cheats/cheat.db https://raw.githubusercontent.com/Saramagrean/CWCheat-Database-Plus-/${CHEAT_DB_VERSION}/cheat.db
-
-  mkdir -p ${INSTALL}/usr/config/ppsspp/PSP/SYSTEM
-    cp -aL ${PKG_DIR}/sources/${DEVICE}/* ${INSTALL}/usr/config/ppsspp/PSP/SYSTEM
 }
 
 post_install() {
+  mkdir -p ${INSTALL}/usr/config/ppsspp/PSP/SYSTEM
+    cp -aL ${PKG_DIR}/sources/${DEVICE}/* ${INSTALL}/usr/config/ppsspp/PSP/SYSTEM
+
   sed -e "s/@GRENDERER@/${GRENDERER}/g" -i ${INSTALL}/usr/bin/start_ppsspp.sh
 }

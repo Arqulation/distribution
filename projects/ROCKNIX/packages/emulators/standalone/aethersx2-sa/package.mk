@@ -20,12 +20,12 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/share/aethersx2-sa
     cp -a ${PKG_DIR}/sources/* ${INSTALL}/usr/share/aethersx2-sa
-
-  mkdir -p ${INSTALL}/usr/config
-    cp -a ${PKG_DIR}/config/${DEVICE}/aethersx2 ${INSTALL}/usr/config
 }
 
 post_install() {
+  mkdir -p ${INSTALL}/usr/config
+    cp -a ${PKG_DIR}/config/${DEVICE}/aethersx2 ${INSTALL}/usr/config
+
   case ${GRAPHICS_DRIVER} in
     panfrost) GRAPHICS="export MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330" ;;
     freedreno)

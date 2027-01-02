@@ -20,7 +20,10 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/config/bigpemu/userdata
     cp -a ${PKG_DIR}/config/BigPEmuConfig.bigpcfg ${INSTALL}/usr/config/bigpemu/userdata
-    if [ -d "${PKG_DIR}/config/${DEVICE}" ]; then
-      cp -a ${PKG_DIR}/config/${DEVICE}/BigPEmuConfig.bigpcfg ${INSTALL}/usr/config/bigpemu/userdata
-    fi
+}
+
+post_install() {
+  if [ -d "${PKG_DIR}/config/${DEVICE}" ]; then
+    cp -a ${PKG_DIR}/config/${DEVICE}/BigPEmuConfig.bigpcfg ${INSTALL}/usr/config/bigpemu/userdata
+  fi
 }

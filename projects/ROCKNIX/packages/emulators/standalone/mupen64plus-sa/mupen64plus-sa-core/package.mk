@@ -60,10 +60,14 @@ makeinstall_target() {
 
   mkdir -p ${INSTALL}/usr/local/share/mupen64plus
     cp -a ${PKG_BUILD}/data/* ${INSTALL}/usr/local/share/mupen64plus
-    if [ -e "${PKG_DIR}/config/${DEVICE}/mupen64plus.cfg" ]; then
-      cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/local/share/mupen64plus
-    fi
 
   mkdir -p ${INSTALL}/usr/bin
     cp -a ${PKG_DIR}/scripts/start_mupen64plus.sh ${INSTALL}/usr/bin
+}
+
+post_install() {
+  if [ -e "${PKG_DIR}/config/${DEVICE}/mupen64plus.cfg" ]; then
+    mkdir -p ${INSTALL}/usr/local/share/mupen64plus
+      cp -a ${PKG_DIR}/config/${DEVICE}/* ${INSTALL}/usr/local/share/mupen64plus
+  fi
 }
