@@ -5,7 +5,7 @@ diff -rupN pcsx_rearmed.orig/Makefile.libretro pcsx_rearmed/Makefile.libretro
          fpic := -fPIC
          CFLAGS += -march=armv8-a+crc+simd -mtune=cortex-a72 -ftree-vectorize
 
-+else ifeq ($(platform), @DEVICE@)
++else ifeq ($(platform), rocknix)
 +       TARGET := $(TARGET_NAME)_libretro.so
 +       fpic := -fPIC
 +       ARCH = arm64

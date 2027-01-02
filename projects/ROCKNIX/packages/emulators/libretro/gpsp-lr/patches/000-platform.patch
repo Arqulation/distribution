@@ -14,8 +14,8 @@ index c52b50b..5e7f2ec 100644
  	MMAP_JIT_CACHE = 1
  	HAVE_DYNAREC = 1
  
-+# @DEVICE@
-+else ifeq ($(platform), @DEVICE@)
++# ROCKNIX
++else ifeq ($(platform), rocknix)
 +     CFLAGS  += -marm -flto -fpic -ffast-math -fno-rtti -fno-exceptions
 +     TARGET := $(TARGET_NAME)_libretro.so
 +     fpic := -fPIC

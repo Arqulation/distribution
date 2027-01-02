@@ -6,7 +6,7 @@ index bca3454e..a00977d7 100644
     override platform += unix
  else ifneq (,$(findstring odroid,$(platform)))
     override platform += unix
-+else ifneq (,$(findstring @DEVICE@,$(platform)))
++else ifneq (,$(findstring rocknix,$(platform)))
 +   override platform += unix
  endif
  
@@ -15,16 +15,16 @@ index bca3454e..a00977d7 100644
  
     endif
     
-+   #@DEVICE@
-+   ifneq (,$(findstring @DEVICE@,$(platform)))
-+     ifeq (,$(findstring AMD64,$(platform)))
++   #ROCKNIX
++   ifneq (,$(findstring rocknix,$(platform)))
++     ifeq (,$(findstring x86_64,$(platform)))
 +       TARGET := $(TARGET_NAME)_libretro.so
 +       CPUFLAGS += -DARM_FIX -DCLASSIC -DARM64
 +       WITH_DYNAREC = aarch64
 +     endif
 +   endif
-+   #AMD64
-+   ifneq (,$(findstring AMD64,$(platform)))
++   #x86_64
++   ifneq (,$(findstring x86_64,$(platform)))
 +     TARGET := $(TARGET_NAME)_libretro.so
 +     WITH_DYNAREC = x86_64
 +   endif
